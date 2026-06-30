@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { OnboardingModule } from './onboarding/onboarding.module';
 import { CareersModule } from './careers/careers.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -15,5 +16,6 @@ import { CareersModule } from './careers/careers.module';
     OnboardingModule,
     CareersModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}
