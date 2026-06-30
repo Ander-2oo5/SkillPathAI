@@ -1,16 +1,54 @@
-import React from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { LearningModuleItem } from '../components/molecules/LearningModuleItem';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getModulesByCareer } from '../data/careerContent';
+import { api } from '../../lib/api';
+import { Loader2 } from 'lucide-react';
+
+interface Module {
+  id: string;
+  title: string;
+  status: string;
+  description: string;
+}
 
 export const LearningPathPage: React.FC = () => {
   const navigate = useNavigate();
   const { onboardingData } = useOnboarding();
+  const [modules, setModules] = useState<Module[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Obtener módulos personalizados según la carrera
-  const modules = getModulesByCareer(onboardingData.selectedCareer?.category || 'default');
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
+  }, [onboardingData.selectedCareer]);
+
+  const careerCategory = selectedCareer?.category || 'default';
+
+  useEffect(() => {
+    api.careers.getContent<Module[]>('modules', careerCategory)
+      .then(setModules)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCareer]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
+        <main className="flex-1 ml-72 p-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA]">
@@ -18,17 +56,15 @@ export const LearningPathPage: React.FC = () => {
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-5xl mx-auto">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
               Tu Ruta de Aprendizaje
             </h1>
             <p className="text-[#404040]">
-              Camino estructurado hacia {onboardingData.selectedCareer?.name || 'tu objetivo profesional'}
+              Camino estructurado hacia {selectedCareer?.name || 'tu objetivo profesional'}
             </p>
           </div>
 
-          {/* Progress Bar */}
           <div className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] mb-6">
             <div className="flex items-center justify-between mb-3">
               <span className="font-semibold text-[#1A1A1A]">Progreso de la Ruta</span>
@@ -46,18 +82,16 @@ export const LearningPathPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Module List - Ley de Continuidad: nodos interconectados con vectores lineales */}
           <div className="relative">
             {modules.map((module, index) => (
               <div key={index} className="relative">
-                <LearningModuleItem
-                  title={module.title}
-                  status={module.status}
-                  description={module.description}
-                  onClick={() => module.status !== 'blocked' && navigate('/lesson')}
-                />
+                  <LearningModuleItem
+                    title={module.title}
+                    status={module.status as any}
+                    description={module.description}
+                    onClick={() => module.status !== 'blocked' && navigate(`/module/${selectedCareer?.category || careerCategory}/${module.id}`)}
+                  />
 
-                {/* Conector visual entre módulos - traza el camino secuencial */}
                 {index < modules.length - 1 && (
                   <div className="flex justify-center py-2">
                     <div className="w-0.5 h-6 bg-gradient-to-b from-[#0052B4] to-[#00C853] opacity-30" />
@@ -67,7 +101,6 @@ export const LearningPathPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Info Box */}
           <div className="mt-8 bg-[#E0F2FE] border border-[#0052B4]/20 rounded-xl p-5">
             <p className="text-[#1A1A1A] text-sm">
               💡 <strong>Consejo:</strong> Los módulos bloqueados se desbloquearán automáticamente

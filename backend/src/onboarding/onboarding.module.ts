@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
+import { CareersModule } from '../careers/careers.module';
 import { OnboardingController } from './onboarding.controller';
 import { OnboardingService } from './onboarding.service';
 
@@ -8,6 +9,7 @@ import { OnboardingService } from './onboarding.service';
     MulterModule.register({
       dest: './uploads/cv',
     }),
+    CareersModule,
   ],
   controllers: [OnboardingController],
   providers: [OnboardingService],

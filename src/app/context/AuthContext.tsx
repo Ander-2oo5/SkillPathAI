@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { api } from '../../lib/api';
 
 interface User {
+  id: string;
   name: string;
   email: string;
-  avatar?: string;
 }
 
 interface AuthContextType {
@@ -13,34 +13,51 @@ interface AuthContextType {
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const TOKEN_KEY = 'token';
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const restoreSession = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+    try {
+      const profile = await api.auth.me();
+      setUser({ id: profile.id, name: profile.name, email: profile.email });
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    restoreSession();
+  }, [restoreSession]);
 
   const login = async (email: string, password: string) => {
-    // Simulación de login - en producción esto haría una llamada a API
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    setUser({
-      name: 'Usuario',
-      email: email
-    });
+    const res = await api.auth.login({ email, password });
+    localStorage.setItem(TOKEN_KEY, res.token);
+    setUser(res.user);
   };
 
   const signup = async (name: string, email: string, password: string) => {
-    // Simulación de registro - en producción esto haría una llamada a API
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    setUser({
-      name: name,
-      email: email
-    });
+    const res = await api.auth.signup({ name, email, password });
+    localStorage.setItem(TOKEN_KEY, res.token);
+    setUser(res.user);
   };
 
   const logout = () => {
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   };
 
@@ -50,7 +67,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       login,
       signup,
       logout,
-      isAuthenticated: !!user
+      isAuthenticated: !!user,
+      isLoading,
     }}>
       {children}
     </AuthContext.Provider>

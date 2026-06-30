@@ -1,21 +1,63 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getLessonContentByCareer } from '../data/careerContent';
-import { Play, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { api } from '../../lib/api';
+import { Play, ChevronLeft, ChevronRight, BookOpen, Loader2 } from 'lucide-react';
+
+interface LessonNote {
+  title: string;
+  content: string;
+}
+
+interface LessonContent {
+  title: string;
+  notes: LessonNote[];
+  practicalExample: string;
+  exampleTitle: string;
+}
 
 export const LessonPlayerPage: React.FC = () => {
   const navigate = useNavigate();
   const { onboardingData } = useOnboarding();
   const [completed, setCompleted] = useState(false);
+  const [lessonContent, setLessonContent] = useState<LessonContent | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Obtener contenido de lección según la carrera
-  const lessonContent = getLessonContentByCareer(onboardingData.selectedCareer?.category || 'default');
-  const notes = lessonContent.notes;
-  const codeExample = lessonContent.practicalExample;
-  const exampleTitle = lessonContent.exampleTitle;
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
+  }, [onboardingData.selectedCareer]);
+
+  useEffect(() => {
+    const categoryId = selectedCareer?.category || 'default';
+    api.careers.getContent<LessonContent>('lessons', categoryId)
+      .then(setLessonContent)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCareer]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
+        <main className="flex-1 ml-72 p-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+        </main>
+      </div>
+    );
+  }
+
+  const notes = lessonContent?.notes || [];
+  const codeExample = lessonContent?.practicalExample || '';
+  const exampleTitle = lessonContent?.exampleTitle || '';
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA]">
@@ -23,34 +65,30 @@ export const LessonPlayerPage: React.FC = () => {
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
           <div className="mb-6">
             <div className="flex items-center gap-2 text-sm text-[#404040] mb-2">
-              <span>{onboardingData.selectedCareer?.name || 'Tu carrera'}</span>
+              <span>{selectedCareer?.name || 'Tu carrera'}</span>
               <span>›</span>
               <span>Módulo 3</span>
               <span>›</span>
               <span>Lección 2</span>
             </div>
             <h1 className="text-3xl font-bold text-[#1A1A1A]">
-              Contenido del Curso
+              {lessonContent?.title || 'Contenido del Curso'}
             </h1>
             <p className="text-[#404040] text-sm mt-2">
-              Lección específica para {onboardingData.selectedCareer?.name || 'tu área de estudio'}
+              Lección específica para {selectedCareer?.name || 'tu área de estudio'}
             </p>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Video Player */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Video Container */}
               <div className="bg-black rounded-2xl overflow-hidden aspect-video flex items-center justify-center">
                 <button className="w-20 h-20 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all">
                   <Play className="w-8 h-8 text-white ml-1" />
                 </button>
               </div>
 
-              {/* Video Controls */}
               <div className="flex items-center justify-between">
                 <SPButton variant="secondary" size="sm" onClick={() => navigate('/learning-path')}>
                   <ChevronLeft className="w-4 h-4 mr-1" />
@@ -65,7 +103,6 @@ export const LessonPlayerPage: React.FC = () => {
                 </SPButton>
               </div>
 
-              {/* Code/Example Block */}
               <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)]">
                 <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
                   {exampleTitle}
@@ -80,7 +117,6 @@ export const LessonPlayerPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Notes Panel */}
             <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] h-fit">
               <div className="flex items-center gap-2 mb-4">
                 <BookOpen className="w-5 h-5 text-[#0052B4]" />

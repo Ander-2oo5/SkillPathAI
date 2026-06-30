@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
 import { useOnboarding } from '../context/OnboardingContext';
-import { CheckCircle, Target, Clock, TrendingUp, GraduationCap, Briefcase } from 'lucide-react';
+import { api } from '../../lib/api';
+import { CheckCircle, Target, Clock, TrendingUp, GraduationCap, Briefcase, Loader2 } from 'lucide-react';
 
 const getModulesByCareer = (category?: string): string[] => {
   const modulesByCategory: Record<string, string[]> = {
@@ -77,17 +78,28 @@ const getModulesByCareer = (category?: string): string[] => {
 
 export const OnboardingResultPage: React.FC = () => {
   const navigate = useNavigate();
-  const { onboardingData } = useOnboarding();
+  const { onboardingData, checkProfile } = useOnboarding();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkProfile().finally(() => setLoading(false));
+  }, [checkProfile]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
       <div className="max-w-4xl mx-auto">
-        {/* Logo */}
         <div className="flex justify-center mb-8">
           <SkillPathLogo size="lg" variant="full" />
         </div>
 
-        {/* Success Message */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-[#00C853] rounded-full mb-4">
             <CheckCircle className="w-10 h-10 text-white" />
@@ -100,7 +112,6 @@ export const OnboardingResultPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Assessment Score Card */}
         {onboardingData.assessmentScore !== null && (
           <div className="bg-gradient-to-br from-[#0052B4] to-[#003d8a] rounded-2xl p-8 mb-6 text-center">
             <p className="text-white/90 text-sm uppercase tracking-wide mb-2">
@@ -120,7 +131,6 @@ export const OnboardingResultPage: React.FC = () => {
           </div>
         )}
 
-        {/* Summary Card */}
         <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
           <h2 className="font-bold text-2xl text-[#1A1A1A] mb-6">
             Resumen de Tu Plan
@@ -190,7 +200,6 @@ export const OnboardingResultPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Learning Modules Preview */}
           <div className="bg-[#F8F9FA] rounded-xl p-6">
             <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
               Primeros Módulos Personalizados:
@@ -208,7 +217,6 @@ export const OnboardingResultPage: React.FC = () => {
           </div>
         </div>
 
-        {/* CTA */}
         <div className="flex gap-4">
           <SPButton
             variant="secondary"

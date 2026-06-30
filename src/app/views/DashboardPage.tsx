@@ -1,12 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { CircularProgress } from '../components/organisms/CircularProgress';
 import { SPButton } from '../components/atoms/SPButton';
 import { RecommendationModal } from '../components/organisms/RecommendationModal';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getDailyTasksByCareer } from '../data/careerContent';
-import { CheckCircle, Lightbulb, Target, TrendingUp, Plus, X } from 'lucide-react';
+import { api } from '../../lib/api';
+import { CheckCircle, Lightbulb, Target, TrendingUp, Plus, X, Loader2 } from 'lucide-react';
+
+interface DailyTask {
+  id: number;
+  title: string;
+  completed: boolean;
+  category: string;
+}
+
+interface Module {
+  id: string;
+  title: string;
+  status: string;
+  description: string;
+}
 
 const getMentorAdvice = (careerId?: string): string => {
   const advice: Record<string, string> = {
@@ -29,12 +43,47 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { onboardingData } = useOnboarding();
   const [showRecommendations, setShowRecommendations] = useState(false);
-
-  // Obtener tareas según la carrera
-  const initialTasks = getDailyTasksByCareer(onboardingData.selectedCareer?.category || 'default');
-  const [dailyTasks, setDailyTasks] = useState(initialTasks);
+  const [dailyTasks, setDailyTasks] = useState<DailyTask[]>([]);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [showAddTask, setShowAddTask] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [modules, setModules] = useState<Module[]>([]);
+  const [progressLoading, setProgressLoading] = useState(true);
+
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
+  }, [onboardingData.selectedCareer]);
+
+  const categoryId = selectedCareer?.category || 'default';
+
+  useEffect(() => {
+    setLoading(true);
+    api.careers.getContent<DailyTask[]>('tasks', categoryId)
+      .then(setDailyTasks)
+      .catch(() => setDailyTasks([]))
+      .finally(() => setLoading(false));
+  }, [categoryId]);
+
+  useEffect(() => {
+    setProgressLoading(true);
+    api.careers.getContent<Module[]>('modules', categoryId)
+      .then(setModules)
+      .catch(() => setModules([]))
+      .finally(() => setProgressLoading(false));
+  }, [categoryId]);
+
+  const completedModules = modules.filter(m => m.status === 'completed').length;
+  const inProgressModules = modules.filter(m => m.status === 'in-progress').length;
+  const progressPercent = modules.length > 0
+    ? Math.round(((completedModules + inProgressModules) / modules.length) * 100)
+    : 0;
 
   const toggleTask = (id: number) => {
     setDailyTasks(tasks =>
@@ -50,7 +99,7 @@ export const DashboardPage: React.FC = () => {
         id: Date.now(),
         title: newTaskTitle,
         completed: false,
-        category: onboardingData.selectedCareer?.category || 'default'
+        category: categoryId,
       };
       setDailyTasks([...dailyTasks, newTask]);
       setNewTaskTitle('');
@@ -68,59 +117,55 @@ export const DashboardPage: React.FC = () => {
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
               ¡Bienvenido de nuevo, {onboardingData.userType === 'student' ? 'Estudiante' : 'Profesional'}! 👋
             </h1>
             <p className="text-[#404040]">
-              {onboardingData.selectedCareer
-                ? `Continúa tu camino en ${onboardingData.selectedCareer.name}`
+              {selectedCareer
+                ? `Continúa tu camino en ${selectedCareer.name}`
                 : 'Continúa tu camino hacia el desarrollo profesional'}
             </p>
           </div>
 
-          {/* Stats Grid */}
           <div className="grid md:grid-cols-4 gap-6 mb-8">
             <StatCard
               icon={<Target className="w-6 h-6" />}
               label="Módulos Completados"
-              value="12/16"
+              value={progressLoading ? '...' : `${completedModules}/${modules.length}`}
               color="#00C853"
             />
             <StatCard
               icon={<TrendingUp className="w-6 h-6" />}
               label="Racha de Días"
-              value="7 días"
+              value="0 días"
               color="#0052B4"
             />
             <StatCard
               icon={<CheckCircle className="w-6 h-6" />}
               label="Habilidades Adquiridas"
-              value="8"
+              value="0"
               color="#F59E0B"
             />
             <StatCard
               icon={<Lightbulb className="w-6 h-6" />}
               label="Índice de Empleabilidad"
-              value="84%"
+              value="0%"
               color="#DC2626"
             />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Progress Section */}
             <div className="lg:col-span-2 space-y-6">
-              {/* AI Mentor Card */}
               <div className="bg-gradient-to-br from-[#0052B4] to-[#0B192C] rounded-2xl p-6 text-white">
                 <div className="flex items-start gap-4">
                   <div className="bg-white/20 rounded-full p-3">
                     <Lightbulb className="w-6 h-6" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-lg mb-2">Consejo del Mentor IA para {onboardingData.selectedCareer?.name || 'tu carrera'}</h3>
+                    <h3 className="font-bold text-lg mb-2">Consejo del Mentor IA para {selectedCareer?.name || 'tu carrera'}</h3>
                     <p className="text-white/90 mb-4">
-                      {getMentorAdvice(onboardingData.selectedCareer?.id)}
+                      {getMentorAdvice(selectedCareer?.id)}
                     </p>
                     <SPButton
                       variant="secondary"
@@ -133,7 +178,6 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Daily Tasks - Interactive */}
               <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)]">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-bold text-xl text-[#1A1A1A]">Tareas de Hoy</h2>
@@ -145,7 +189,6 @@ export const DashboardPage: React.FC = () => {
                   </button>
                 </div>
 
-                {/* Add Task Form */}
                 {showAddTask && (
                   <div className="mb-4 flex gap-2">
                     <input
@@ -163,61 +206,73 @@ export const DashboardPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  {dailyTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-[#F8F9FA] transition-colors group"
-                    >
-                      <button
-                        onClick={() => toggleTask(task.id)}
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-                          task.completed
-                            ? 'bg-[#00C853] border-[#00C853]'
-                            : 'border-[#404040] hover:border-[#0052B4]'
-                        }`}
+                {loading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#0052B4]" />
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {dailyTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-[#F8F9FA] transition-colors group"
                       >
-                        {task.completed && <CheckCircle className="w-4 h-4 text-white" />}
-                      </button>
-                      <span
-                        className={`flex-1 cursor-pointer ${
-                          task.completed ? 'text-[#404040] line-through' : 'text-[#1A1A1A]'
-                        }`}
-                        onClick={() => toggleTask(task.id)}
-                      >
-                        {task.title}
-                      </span>
-                      <button
-                        onClick={() => deleteTask(task.id)}
-                        className="opacity-0 group-hover:opacity-100 text-[#DC2626] hover:bg-[#FEE2E2] p-1 rounded transition-all"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                        <button
+                          onClick={() => toggleTask(task.id)}
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                            task.completed
+                              ? 'bg-[#00C853] border-[#00C853]'
+                              : 'border-[#404040] hover:border-[#0052B4]'
+                          }`}
+                        >
+                          {task.completed && <CheckCircle className="w-4 h-4 text-white" />}
+                        </button>
+                        <span
+                          className={`flex-1 cursor-pointer ${
+                            task.completed ? 'text-[#404040] line-through' : 'text-[#1A1A1A]'
+                          }`}
+                          onClick={() => toggleTask(task.id)}
+                        >
+                          {task.title}
+                        </span>
+                        <button
+                          onClick={() => deleteTask(task.id)}
+                          className="opacity-0 group-hover:opacity-100 text-[#DC2626] hover:bg-[#FEE2E2] p-1 rounded transition-all"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-                {/* Progress */}
                 <div className="mt-4 pt-4 border-t border-[rgba(0,0,0,0.1)]">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-[#404040]">
                       {dailyTasks.filter(t => t.completed).length} de {dailyTasks.length} completadas
                     </span>
                     <span className="text-[#00C853] font-semibold">
-                      {Math.round((dailyTasks.filter(t => t.completed).length / dailyTasks.length) * 100)}%
+                      {dailyTasks.length > 0
+                        ? Math.round((dailyTasks.filter(t => t.completed).length / dailyTasks.length) * 100)
+                        : 0}%
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Progress Circle */}
             <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] flex flex-col items-center justify-center">
               <h2 className="font-bold text-xl text-[#1A1A1A] mb-6">Progreso Global</h2>
-              <CircularProgress percentage={74} label="Completado" />
-              <p className="text-[#404040] text-sm text-center mt-6">
-                Estás en el 74% de tu ruta hacia {onboardingData.selectedCareer?.name || 'tu objetivo'}
-              </p>
+              {progressLoading ? (
+                <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+              ) : (
+                <>
+                  <CircularProgress percentage={progressPercent} label="Completado" />
+                  <p className="text-[#404040] text-sm text-center mt-6">
+                    Estás en el {progressPercent}% de tu ruta hacia {selectedCareer?.name || 'tu objetivo'}
+                  </p>
+                </>
+              )}
               <SPButton
                 variant="primary"
                 className="mt-4 w-full"
@@ -229,7 +284,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Recommendation Modal */}
         <RecommendationModal
           isOpen={showRecommendations}
           onClose={() => setShowRecommendations(false)}

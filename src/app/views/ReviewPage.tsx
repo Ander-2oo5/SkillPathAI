@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getFlashcardsByCareer } from '../data/careerContent';
-import { CheckCircle, XCircle, ThumbsUp, ThumbsDown, Sparkles } from 'lucide-react';
+import { api } from '../../lib/api';
+import { CheckCircle, XCircle, ThumbsUp, ThumbsDown, Sparkles, Loader2 } from 'lucide-react';
+
+interface Flashcard {
+  id: number;
+  question: string;
+  answer: string;
+}
 
 export const ReviewPage: React.FC = () => {
   const { onboardingData } = useOnboarding();
@@ -17,31 +23,41 @@ export const ReviewPage: React.FC = () => {
   } | null>(null);
   const [masteredCount, setMasteredCount] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
+  const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const flashcards = getFlashcardsByCareer(onboardingData.selectedCareer?.category || 'default');
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
+  }, [onboardingData.selectedCareer]);
+
+  useEffect(() => {
+    const categoryId = selectedCareer?.category || 'default';
+    api.careers.getContent<Flashcard[]>('flashcards', categoryId)
+      .then(setFlashcards)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCareer]);
 
   const card = flashcards[currentCard];
-  const progress = ((currentCard + 1) / flashcards.length) * 100;
+  const progress = flashcards.length > 0 ? ((currentCard + 1) / flashcards.length) * 100 : 0;
 
   const validateAnswer = () => {
-    if (!userAnswer.trim()) {
-      return;
-    }
+    if (!userAnswer.trim() || !card) return;
 
-    // Simple AI-like validation: check if key concepts from the answer are in user's response
     const correctAnswer = card.answer.toLowerCase();
     const userResponse = userAnswer.toLowerCase();
-
-    // Extract key terms from the correct answer (words longer than 4 chars)
     const keyTerms = correctAnswer
       .split(/[\s,.:;!?()]+/)
       .filter(word => word.length > 4);
-
-    // Check how many key terms are present in user's answer
     const matchedTerms = keyTerms.filter(term => userResponse.includes(term));
     const matchRate = keyTerms.length > 0 ? matchedTerms.length / keyTerms.length : 0;
-
-    // Consider correct if more than 60% of key terms are present
     const isCorrect = matchRate > 0.6;
 
     setValidationResult({
@@ -66,25 +82,34 @@ export const ReviewPage: React.FC = () => {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
+        <main className="flex-1 ml-72 p-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen bg-[#F8F9FA]">
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-4xl mx-auto">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
-              Repaso Diario de {onboardingData.selectedCareer?.name || 'tu área'}
+              Repaso Diario de {selectedCareer?.name || 'tu área'}
             </h1>
             <p className="text-[#404040]">
-              {onboardingData.selectedCareer
-                ? `Fortalece tu conocimiento en ${onboardingData.selectedCareer.name} con flashcards personalizadas`
+              {selectedCareer
+                ? `Fortalece tu conocimiento en ${selectedCareer.name} con flashcards personalizadas`
                 : 'Fortalece tu retención con micro-repasos interactivos'}
             </p>
           </div>
 
-          {/* Progress */}
           <div className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] mb-6">
             <div className="flex items-center justify-between mb-3">
               <span className="font-semibold text-[#1A1A1A]">
@@ -100,20 +125,17 @@ export const ReviewPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Interactive Flashcard */}
           <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
-            {/* Question */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-5 h-5 text-[#0052B4]" />
                 <h3 className="font-semibold text-[#404040]">Pregunta</h3>
               </div>
               <p className="text-2xl font-bold text-[#1A1A1A]">
-                {card.question}
+                {card?.question}
               </p>
             </div>
 
-            {/* Answer Input */}
             <div className="mb-4">
               <label className="block font-semibold text-[#1A1A1A] mb-3">
                 Tu Respuesta
@@ -128,7 +150,6 @@ export const ReviewPage: React.FC = () => {
               />
             </div>
 
-            {/* Validate Button */}
             {!validationResult && (
               <SPButton
                 variant="primary"
@@ -140,7 +161,6 @@ export const ReviewPage: React.FC = () => {
               </SPButton>
             )}
 
-            {/* Validation Feedback */}
             {validationResult && (
               <div className={`mt-4 p-6 rounded-xl ${
                 validationResult.isCorrect
@@ -168,7 +188,6 @@ export const ReviewPage: React.FC = () => {
             )}
           </div>
 
-          {/* Action Buttons */}
           {validationResult && (
             <div className="flex gap-4">
               <button
@@ -188,7 +207,6 @@ export const ReviewPage: React.FC = () => {
             </div>
           )}
 
-          {/* Stats */}
           <div className="grid grid-cols-3 gap-4 mt-6">
             <div className="bg-white rounded-xl p-4 border border-[rgba(0,0,0,0.1)] text-center">
               <p className="text-2xl font-bold text-[#00C853]">{masteredCount}</p>
@@ -208,7 +226,6 @@ export const ReviewPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Improve CTA */}
           <div className="mt-6 bg-[#F0F7FF] border border-[#0052B4]/20 rounded-xl p-5">
             <h3 className="font-semibold text-[#1A1A1A] mb-2">
               ¿Quieres mejorar tu retención?
@@ -222,7 +239,6 @@ export const ReviewPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Generate Plan Modal */}
         <GeneratePlanModal
           isOpen={showGeneratePlan}
           onClose={() => setShowGeneratePlan(false)}

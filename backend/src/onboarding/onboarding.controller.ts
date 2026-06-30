@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Post,
   UploadedFile,
   UseGuards,
@@ -35,6 +36,16 @@ export class OnboardingController {
   @Get('profile')
   getProfile(@CurrentUser('id') userId: string) {
     return this.onboardingService.getProfile(userId);
+  }
+
+  @Post('modules/:categoryId/:moduleId/assess')
+  submitModuleAssessment(
+    @CurrentUser('id') userId: string,
+    @Param('categoryId') categoryId: string,
+    @Param('moduleId') moduleId: string,
+    @Body('answers') answers: { questionId: string; selectedIndex: number }[],
+  ) {
+    return this.onboardingService.submitModuleAssessment(userId, categoryId, moduleId, answers);
   }
 
   @Post('upload-cv')

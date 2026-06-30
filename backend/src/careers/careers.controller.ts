@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CareersService } from './careers.service';
 
@@ -30,6 +30,22 @@ export class CareersController {
   @Get('content/:categoryId/modules')
   getModules(@Param('categoryId') categoryId: string) {
     return this.careersService.getModules(categoryId);
+  }
+
+  @Get('content/:categoryId/modules/:moduleId')
+  getModuleContent(
+    @Param('categoryId') categoryId: string,
+    @Param('moduleId') moduleId: string,
+  ) {
+    return this.careersService.getModuleContent(categoryId, moduleId);
+  }
+
+  @Get('content/:categoryId/modules/:moduleId/questions')
+  getModuleQuestions(
+    @Param('categoryId') categoryId: string,
+    @Param('moduleId') moduleId: string,
+  ) {
+    return this.careersService.getModuleQuestions(categoryId, moduleId);
   }
 
   @Get('content/:categoryId/roles')

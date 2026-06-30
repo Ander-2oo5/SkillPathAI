@@ -23,8 +23,8 @@ export const SignupPage: React.FC = () => {
     try {
       await signup(name, email, password);
       navigate('/onboarding');
-    } catch (err) {
-      setError('Error al crear la cuenta. Intenta de nuevo.');
+    } catch (err: any) {
+      setError(err.message || 'Error al crear la cuenta');
     } finally {
       setLoading(false);
     }

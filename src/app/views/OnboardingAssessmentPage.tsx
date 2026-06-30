@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getQuestionsByCareerCategory } from '../data/assessmentQuestions';
-import { getCareerById } from '../data/careers';
+import { api } from '../../lib/api';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
+
+interface Question {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  difficulty: string;
+}
 
 export const OnboardingAssessmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,19 +22,27 @@ export const OnboardingAssessmentPage: React.FC = () => {
   const [userAnswers, setUserAnswers] = useState<number[]>([]);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
-
-  // Get questions based on career category
-  const career = onboardingData.selectedCareer;
-  const questions = career ? getQuestionsByCareerCategory(career.category) : [];
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!career || questions.length === 0) {
+    const categoryId = onboardingData.selectedCareer?.category;
+    if (!categoryId) {
       navigate('/onboarding');
+      return;
     }
-  }, [career, questions, navigate]);
+    api.careers.getQuestions<Question[]>(categoryId)
+      .then(setQuestions)
+      .catch(() => navigate('/onboarding-result'))
+      .finally(() => setLoading(false));
+  }, [onboardingData.selectedCareer, navigate]);
 
-  if (!career || questions.length === 0) {
-    return null;
+  if (loading || !onboardingData.selectedCareer || questions.length === 0 && !loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+      </div>
+    );
   }
 
   const currentQuestion = questions[currentQuestionIndex];
@@ -45,19 +60,16 @@ export const OnboardingAssessmentPage: React.FC = () => {
     const newAnswers = [...userAnswers, selectedAnswer];
     setUserAnswers(newAnswers);
 
-    // Auto-advance to next question after 1.5 seconds
     setTimeout(() => {
       if (currentQuestionIndex < questions.length - 1) {
         setCurrentQuestionIndex(currentQuestionIndex + 1);
         setSelectedAnswer(null);
         setShowFeedback(false);
       } else {
-        // Calculate final score
         const correctCount = newAnswers.filter(
           (answer, idx) => answer === questions[idx].correctAnswer
         ).length;
         const scorePercentage = Math.round((correctCount / questions.length) * 100);
-
         updateOnboardingData({ assessmentScore: scorePercentage });
         setIsComplete(true);
       }
@@ -119,7 +131,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
           <SkillPathLogo size="lg" variant="full" />
         </div>
 
-        {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex justify-between items-center mb-2">
             <p className="text-sm font-medium text-[#404040]">
@@ -135,7 +146,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Question Card */}
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-[rgba(0,0,0,0.1)]">
           <div className="mb-6">
             <span className="inline-block px-3 py-1 bg-[#0052B4]/10 text-[#0052B4] text-xs font-semibold rounded-full mb-4">
@@ -147,7 +157,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
             </h2>
           </div>
 
-          {/* Options */}
           <div className="space-y-3 mb-6">
             {currentQuestion.options.map((option, index) => {
               const isSelected = selectedAnswer === index;
@@ -185,7 +194,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
             })}
           </div>
 
-          {/* Feedback */}
           {showFeedback && (
             <div className={`p-4 rounded-xl mb-6 ${
               isCorrect ? 'bg-[#10B981]/10 border border-[#10B981]' : 'bg-[#DC2626]/10 border border-[#DC2626]'
@@ -201,7 +209,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
             </div>
           )}
 
-          {/* Action Button */}
           {!showFeedback && (
             <SPButton
               variant="primary"

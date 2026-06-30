@@ -1,18 +1,64 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getRolesByCareer } from '../data/careerContent';
-import { TrendingUp } from 'lucide-react';
+import { api } from '../../lib/api';
+import { TrendingUp, Loader2 } from 'lucide-react';
+
+interface RoleSkill {
+  name: string;
+  current: number;
+  required: number;
+}
+
+interface Role {
+  id: string;
+  title: string;
+  skills: RoleSkill[];
+}
 
 export const SimulatorPage: React.FC = () => {
   const { onboardingData } = useOnboarding();
-  const roles = getRolesByCareer(onboardingData.selectedCareer?.category || 'default');
-  const [selectedRole, setSelectedRole] = useState<string>(roles[0]?.id || '');
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [selectedRole, setSelectedRole] = useState<string>('');
   const [showGeneratePlan, setShowGeneratePlan] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
+  }, [onboardingData.selectedCareer]);
+
+  useEffect(() => {
+    const categoryId = selectedCareer?.category || 'default';
+    api.careers.getContent<Role[]>('roles', categoryId)
+      .then((data) => {
+        setRoles(data);
+        if (data.length > 0) setSelectedRole(data[0].id);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCareer]);
 
   const currentRole = roles.find(r => r.id === selectedRole) || roles[0];
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
+        <main className="flex-1 ml-72 p-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA]">
@@ -20,19 +66,17 @@ export const SimulatorPage: React.FC = () => {
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-6xl mx-auto">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
               Simulador de Trayectoria Profesional
             </h1>
             <p className="text-[#404040]">
-              {onboardingData.selectedCareer
-                ? `Compara tu perfil actual en ${onboardingData.selectedCareer.name} con diferentes roles`
+              {selectedCareer
+                ? `Compara tu perfil actual en ${selectedCareer.name} con diferentes roles`
                 : 'Compara tu perfil actual con diferentes roles profesionales'}
             </p>
           </div>
 
-          {/* Role Selector */}
           <div className="flex gap-4 mb-8">
             {roles.map((role) => (
               <button
@@ -49,14 +93,13 @@ export const SimulatorPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Skills Gap Analysis */}
           <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)]">
             <h2 className="font-bold text-xl text-[#1A1A1A] mb-6">
               Análisis de Brechas de Habilidades
             </h2>
 
             <div className="space-y-6">
-              {currentRole.skills.map((skill) => {
+              {currentRole?.skills.map((skill) => {
                 const gap = skill.required - skill.current;
                 const gapPercentage = (gap / skill.required) * 100;
 
@@ -75,17 +118,14 @@ export const SimulatorPage: React.FC = () => {
                     </div>
 
                     <div className="relative h-8 bg-[#F8F9FA] rounded-full overflow-hidden">
-                      {/* Current Level */}
                       <div
                         className="absolute h-full bg-[#00C853] rounded-full transition-all duration-500"
                         style={{ width: `${skill.current}%` }}
                       />
-                      {/* Required Level Marker */}
                       <div
                         className="absolute h-full w-1 bg-[#0052B4]"
                         style={{ left: `${skill.required}%` }}
                       />
-                      {/* Gap Indicator */}
                       {gap > 0 && (
                         <div
                           className="absolute h-full bg-[#DC2626]/20 border-r-2 border-[#DC2626]"
@@ -107,7 +147,6 @@ export const SimulatorPage: React.FC = () => {
               })}
             </div>
 
-            {/* CTA */}
             <div className="mt-8 pt-6 border-t border-[rgba(0,0,0,0.1)]">
               <div className="flex items-center gap-4">
                 <TrendingUp className="w-8 h-8 text-[#0052B4]" />
@@ -128,7 +167,6 @@ export const SimulatorPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Generate Plan Modal */}
         <GeneratePlanModal
           isOpen={showGeneratePlan}
           onClose={() => setShowGeneratePlan(false)}

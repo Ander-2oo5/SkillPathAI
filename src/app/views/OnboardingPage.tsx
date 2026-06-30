@@ -4,13 +4,13 @@ import { ProfileCard } from '../components/molecules/ProfileCard';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
 import { useOnboarding } from '../context/OnboardingContext';
-import { Code, Briefcase, GraduationCap, Clock, Upload, FileText, Search, User, Target } from 'lucide-react';
+import { Code, Briefcase, GraduationCap, Clock, Upload, FileText, Search, User, Target, Loader2 } from 'lucide-react';
 import { careerCategories, type Career } from '../data/careers';
 import { getSpecializationsByCareer } from '../data/careerSpecializations';
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { updateOnboardingData } = useOnboarding();
+  const { updateOnboardingData, submitProfile, isSubmitting, submitError } = useOnboarding();
   const [step, setStep] = useState(1);
   const [userType, setUserType] = useState<'student' | 'professional' | ''>('');
   const [selectedCareer, setSelectedCareer] = useState<Career | null>(null);
@@ -23,20 +23,21 @@ export const OnboardingPage: React.FC = () => {
   const totalSteps = 7;
   const progress = (step / totalSteps) * 100;
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (step < totalSteps) {
       setStep(step + 1);
     } else {
-      // Guardar datos del onboarding
-      updateOnboardingData({
-        userType,
-        selectedCareer,
-        experienceLevel,
-        specialization,
-        availability,
-        cvFile
-      });
-      navigate('/onboarding-assessment');
+      try {
+        await submitProfile({
+          userType,
+          selectedCareer,
+          experienceLevel,
+          specialization,
+          availability,
+          cvFile,
+        });
+        navigate('/onboarding-assessment');
+      } catch {}
     }
   };
 
@@ -358,7 +359,7 @@ export const OnboardingPage: React.FC = () => {
                         availability,
                         cvFile
                       });
-                      navigate('/onboarding-assessment');
+                      setStep(7);
                     }}
                     className="text-[#404040] hover:text-[#1A1A1A] text-sm underline"
                   >
@@ -372,7 +373,7 @@ export const OnboardingPage: React.FC = () => {
           {step === 7 && (
             <div>
               <h1 className="text-3xl font-bold text-[#1A1A1A] mb-4">
-                Sube tu CV (Opcional)
+                Revisa tu perfil antes de continuar
               </h1>
               <p className="text-[#404040] mb-8">
                 Nuestra IA analizará tu experiencia para personalizar mejor tu ruta
@@ -432,17 +433,8 @@ export const OnboardingPage: React.FC = () => {
                 {/* Skip option */}
                 <div className="text-center">
                   <button
-                    onClick={() => {
-                      updateOnboardingData({
-                        userType,
-                        selectedCareer,
-                        experienceLevel,
-                        specialization,
-                        availability,
-                        cvFile
-                      });
-                      navigate('/onboarding-assessment');
-                    }}
+                    onClick={handleContinue}
+                    disabled={isSubmitting}
                     className="text-[#404040] hover:text-[#1A1A1A] text-sm underline"
                   >
                     Saltar este paso
@@ -453,11 +445,17 @@ export const OnboardingPage: React.FC = () => {
           )}
         </div>
 
+        {submitError && step === totalSteps && (
+          <div className="mb-4 bg-[#FEE2E2] border border-[#DC2626] text-[#DC2626] px-4 py-3 rounded-xl text-sm">
+            {submitError}
+          </div>
+        )}
+
         {/* Navigation */}
         <div className="flex gap-4">
           <SPButton
             variant="secondary"
-            disabled={step === 1}
+            disabled={step === 1 || isSubmitting}
             onClick={() => setStep(step - 1)}
           >
             Anterior
@@ -466,6 +464,7 @@ export const OnboardingPage: React.FC = () => {
             variant="primary"
             className="flex-1"
             disabled={
+              isSubmitting ||
               (step === 1 && !userType) ||
               (step === 2 && !selectedCareer) ||
               (step === 3 && !experienceLevel) ||
@@ -474,7 +473,12 @@ export const OnboardingPage: React.FC = () => {
             }
             onClick={handleContinue}
           >
-            {step === totalSteps ? 'Generar Mi Ruta' : 'Continuar'}
+            {isSubmitting ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Generando...
+              </span>
+            ) : step === totalSteps ? 'Generar Mi Ruta' : 'Continuar'}
           </SPButton>
         </div>
       </div>

@@ -1,11 +1,19 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
-import { getQuestionsByCareerCategory } from '../data/assessmentQuestions';
-import { CheckCircle, Clock, Award } from 'lucide-react';
+import { api } from '../../lib/api';
+import { CheckCircle, Clock, Award, Loader2 } from 'lucide-react';
+
+interface Question {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  difficulty: string;
+}
 
 export const AssessmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,18 +23,32 @@ export const AssessmentPage: React.FC = () => {
   const [showGeneratePlan, setShowGeneratePlan] = useState(false);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Obtener preguntas según la categoría de la carrera
-  const questions = useMemo(() => {
-    const categoryId = onboardingData.selectedCareer?.category || 'default';
-    return getQuestionsByCareerCategory(categoryId);
+  const selectedCareer = useMemo(() => {
+    if (onboardingData.selectedCareer) return onboardingData.selectedCareer;
+    const id = localStorage.getItem('careerId');
+    const category = localStorage.getItem('careerCategory');
+    const name = localStorage.getItem('careerName');
+    if (id && category && name) {
+      return { id, name, category, type: 'university' as const };
+    }
+    return null;
   }, [onboardingData.selectedCareer]);
 
+  useEffect(() => {
+    const categoryId = selectedCareer?.category || 'default';
+    api.careers.getQuestions(categoryId)
+      .then(setQuestions)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCareer]);
+
   const question = questions[currentQuestion];
-  const progress = ((currentQuestion + 1) / questions.length) * 100;
+  const progress = questions.length > 0 ? ((currentQuestion + 1) / questions.length) * 100 : 0;
 
   const handleNextQuestion = () => {
-    // Guardar respuesta
     const newAnswers = [...answers];
     newAnswers[currentQuestion] = selectedAnswer;
     setAnswers(newAnswers);
@@ -35,7 +57,6 @@ export const AssessmentPage: React.FC = () => {
       setCurrentQuestion(currentQuestion + 1);
       setSelectedAnswer(newAnswers[currentQuestion + 1] ?? null);
     } else {
-      // Mostrar resultados
       setShowResults(true);
     }
   };
@@ -47,8 +68,19 @@ export const AssessmentPage: React.FC = () => {
         correct++;
       }
     });
-    return Math.round((correct / questions.length) * 100);
+    return questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
   };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
+        <main className="flex-1 ml-72 p-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA]">
@@ -56,19 +88,17 @@ export const AssessmentPage: React.FC = () => {
 
       <main className="flex-1 ml-72 p-8">
         <div className="max-w-4xl mx-auto">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
-              Evaluación de {onboardingData.selectedCareer?.name || 'Conocimientos'}
+              Evaluación de {selectedCareer?.name || 'Conocimientos'}
             </h1>
             <p className="text-[#404040]">
-              {onboardingData.selectedCareer
-                ? `Valida tu nivel como ${onboardingData.userType === 'student' ? 'estudiante' : 'profesional'} de ${onboardingData.selectedCareer.name}`
+              {selectedCareer
+                ? `Valida tu nivel como ${onboardingData.userType === 'student' ? 'estudiante' : 'profesional'} de ${selectedCareer.name}`
                 : 'Valida tu nivel de conocimientos en tu área de estudio'}
             </p>
           </div>
 
-          {/* Progress Bar */}
           <div className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] mb-6">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -87,7 +117,6 @@ export const AssessmentPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Results Screen */}
           {showResults ? (
             <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] text-center">
               <div className="mb-6">
@@ -118,14 +147,13 @@ export const AssessmentPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            /* Question Card */
             <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)]">
             <h2 className="text-xl font-bold text-[#1A1A1A] mb-6">
-              {question.question}
+              {question?.question}
             </h2>
 
             <div className="space-y-3 mb-8">
-              {question.options.map((option, index) => (
+              {question?.options.map((option, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedAnswer(index)}
@@ -173,7 +201,6 @@ export const AssessmentPage: React.FC = () => {
             </div>
           )}
 
-          {/* Info Box */}
           <div className="mt-6 bg-[#F0F7FF] border border-[#0052B4]/20 rounded-xl p-5">
             <p className="text-sm text-[#404040]">
               💡 Al finalizar la evaluación, te mostraremos tus resultados y podrás generar un plan
@@ -182,7 +209,6 @@ export const AssessmentPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Generate Plan Modal */}
         <GeneratePlanModal
           isOpen={showGeneratePlan}
           onClose={() => setShowGeneratePlan(false)}
