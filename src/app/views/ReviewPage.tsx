@@ -5,6 +5,8 @@ import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { CheckCircle, XCircle, ThumbsUp, ThumbsDown, Sparkles, Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 interface Flashcard {
   id: number;
@@ -98,6 +100,7 @@ export const ReviewPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -125,7 +128,7 @@ export const ReviewPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
+          <SlideIn direction="up"><div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-5 h-5 text-[#0052B4]" />
@@ -186,25 +189,27 @@ export const ReviewPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
+          </div></SlideIn>
 
           {validationResult && (
-            <div className="flex gap-4">
-              <button
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4">
+              <motion.button
                 onClick={() => handleNext(false)}
                 className="flex-1 flex items-center justify-center gap-3 bg-white hover:bg-[#FEE2E2] border-2 border-[#DC2626] text-[#DC2626] rounded-xl p-4 transition-all"
+                whileTap={{ scale: 0.95 }}
               >
                 <ThumbsDown className="w-5 h-5" />
                 <span className="font-semibold">Necesito Repasar</span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 onClick={() => handleNext(true)}
                 className="flex-1 flex items-center justify-center gap-3 bg-[#00C853] hover:bg-[#00a344] text-white rounded-xl p-4 transition-all"
+                whileTap={{ scale: 0.95 }}
               >
                 <ThumbsUp className="w-5 h-5" />
                 <span className="font-semibold">Lo Domino</span>
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           )}
 
           <div className="grid grid-cols-3 gap-4 mt-6">
@@ -238,6 +243,7 @@ export const ReviewPage: React.FC = () => {
             </SPButton>
           </div>
         </div>
+        </AnimatedPage>
 
         <GeneratePlanModal
           isOpen={showGeneratePlan}

@@ -6,6 +6,8 @@ import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 interface MarketSkill {
   icon: string;
@@ -67,6 +69,7 @@ export const AnalysisPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -79,8 +82,9 @@ export const AnalysisPage: React.FC = () => {
             </p>
           </div>
 
+          <StaggerContainer>
           <div className="grid lg:grid-cols-3 gap-6 mb-8">
-            <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] flex flex-col items-center">
+            <StaggerItem><div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] flex flex-col items-center">
               <h2 className="font-bold text-lg text-[#1A1A1A] mb-4">
                 Índice de Empleabilidad
               </h2>
@@ -90,9 +94,9 @@ export const AnalysisPage: React.FC = () => {
                   ? `Completa tu primer módulo para ver tu índice de empleabilidad en ${selectedCareer.name}`
                   : 'Completa tu primer módulo para ver tu índice de empleabilidad'}
               </p>
-            </div>
+            </div></StaggerItem>
 
-            <div className="bg-gradient-to-br from-[#00C853] to-[#00a344] rounded-2xl p-6 text-white">
+            <StaggerItem><div className="bg-gradient-to-br from-[#00C853] to-[#00a344] rounded-2xl p-6 text-white">
               <h3 className="font-bold text-lg mb-4">
               Fortalezas en {selectedCareer?.name || 'tu área'}
             </h3>
@@ -104,9 +108,9 @@ export const AnalysisPage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div></StaggerItem>
 
-            <div className="bg-gradient-to-br from-[#F59E0B] to-[#D97706] rounded-2xl p-6 text-white">
+            <StaggerItem><div className="bg-gradient-to-br from-[#F59E0B] to-[#D97706] rounded-2xl p-6 text-white">
               <h3 className="font-bold text-lg mb-4">Áreas de Mejora</h3>
               <ul className="space-y-2">
                 {analysisData.improvements.map((improvement, index) => (
@@ -116,8 +120,9 @@ export const AnalysisPage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div></StaggerItem>
           </div>
+          </StaggerContainer>
 
           <div>
             <h2 className="font-bold text-2xl text-[#1A1A1A] mb-6">
@@ -129,18 +134,20 @@ export const AnalysisPage: React.FC = () => {
               </p>
             )}
 
+            <StaggerContainer>
             <div className="grid md:grid-cols-2 gap-4">
               {marketSkills.map((skill, index) => (
-                <SkillCard
+                <StaggerItem key={index}><SkillCard
                   key={index}
                   icon={<span className="text-3xl">{skill.icon}</span>}
                   title={skill.title}
                   description={skill.description}
                   priority={skill.priority}
                   onAdd={() => setShowGeneratePlan(true)}
-                />
+                /></StaggerItem>
               ))}
             </div>
+            </StaggerContainer>
 
             <div className="mt-8 bg-gradient-to-br from-[#0052B4] to-[#0B192C] rounded-2xl p-8 text-center">
               <h3 className="text-2xl font-bold text-white mb-3">
@@ -149,15 +156,18 @@ export const AnalysisPage: React.FC = () => {
               <p className="text-white/90 mb-6">
                 Genera un plan personalizado que incluya las habilidades más demandadas
               </p>
-              <button
+              <motion.button
                 onClick={() => setShowGeneratePlan(true)}
                 className="bg-[#00C853] hover:bg-[#00a344] text-white px-8 py-4 rounded-xl font-semibold transition-all"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
                 Generar Plan Personalizado
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
+        </AnimatedPage>
 
         <GeneratePlanModal
           isOpen={showGeneratePlan}

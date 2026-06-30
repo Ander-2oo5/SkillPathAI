@@ -5,6 +5,8 @@ import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
 import { SPInput } from '../components/atoms/SPInput';
 import { SPButton } from '../components/atoms/SPButton';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -31,7 +33,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     // Ley de Figura y Fondo: fondo gris neutro (#F8F9FA) separa visualmente la tarjeta blanca
-    <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center px-6">
+    <AnimatedPage><div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center px-6">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex justify-center items-center mb-8">
@@ -40,7 +42,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Ley de Región Común: formulario encapsulado en tarjeta blanca con sombra */}
         {/* Ley de Figura y Fondo: efecto tridimensional con sombra proyectada */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-[rgba(0,0,0,0.1)]">
+        <motion.div initial={{opacity:0, y:40}} animate={{opacity:1, y:0}} transition={{duration:0.5, delay:0.2}} className="bg-white rounded-2xl p-8 shadow-sm border border-[rgba(0,0,0,0.1)]">
           <h1 className="text-2xl font-bold text-[#1A1A1A] mb-2 text-center">Bienvenido de nuevo</h1>
           <p className="text-[#404040] mb-6 text-center">Ingresa tus credenciales para continuar</p>
 
@@ -82,9 +84,11 @@ export const LoginPage: React.FC = () => {
               </a>
             </div>
 
-            <SPButton type="submit" variant="primary" className="w-full" size="lg" disabled={loading}>
-              {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-            </SPButton>
+            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+              <SPButton type="submit" variant="primary" className="w-full" size="lg" disabled={loading}>
+                {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+              </SPButton>
+            </motion.div>
           </form>
 
           <div className="mt-6 text-center">
@@ -98,7 +102,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {/* Back to home */}
         <div className="text-center mt-6">
@@ -110,6 +114,6 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </div></AnimatedPage>
   );
 };

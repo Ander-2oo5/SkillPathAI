@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, Lightbulb, CheckCircle } from 'lucide-react';
 import { SPButton } from '../atoms/SPButton';
 import { useNavigate } from 'react-router';
@@ -269,16 +270,27 @@ export const RecommendationModal: React.FC<RecommendationModalProps> = ({
   const navigate = useNavigate();
   const { onboardingData } = useOnboarding();
 
-  if (!isOpen) return null;
-
   const recommendations = getCareerRecommendations(
     onboardingData.selectedCareer?.id,
     onboardingData.selectedCareer?.category
   );
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <AnimatePresence>
+      {isOpen && (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
+      >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 20 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-[#0052B4] to-[#0B192C] p-6 flex items-center justify-between rounded-t-2xl">
           <div className="flex items-center gap-3">
@@ -338,7 +350,9 @@ export const RecommendationModal: React.FC<RecommendationModalProps> = ({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+      </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

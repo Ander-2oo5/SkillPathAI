@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { SPButton } from '../atoms/SPButton';
 import { SPBadge } from '../atoms/SPBadge';
 
@@ -19,7 +20,7 @@ export const SkillCard: React.FC<SkillCardProps> = ({
   onAdd
 }) => {
   return (
-    <div className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] hover:shadow-lg transition-shadow duration-200">
+    <motion.div whileHover={{ y: -4, boxShadow: '0 12px 24px rgba(0,0,0,0.1)' }} initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{duration: 0.3}} className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] hover:shadow-lg transition-shadow duration-200">
       <div className="flex items-start gap-4">
         <div className="text-[#0052B4] text-3xl">{icon}</div>
         <div className="flex-1">
@@ -37,6 +38,6 @@ export const SkillCard: React.FC<SkillCardProps> = ({
           </SPButton>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

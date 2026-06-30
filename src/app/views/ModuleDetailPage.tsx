@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage, StaggerContainer, StaggerItem } from '../components/animations';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { api } from '../../lib/api';
@@ -54,10 +56,11 @@ export const ModuleDetailPage: React.FC = () => {
   const isCompleted = moduleContent.status === 'completed';
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FA]">
-      <AppSidebar />
+    <AnimatedPage>
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
 
-      <main className="flex-1 ml-72 p-8">
+        <main className="flex-1 ml-72 p-8">
         <div className="max-w-7xl mx-auto">
           <div className="mb-6">
             <div className="flex items-center gap-2 text-sm text-[#404040] mb-2">
@@ -113,9 +116,10 @@ export const ModuleDetailPage: React.FC = () => {
                 <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
                   Contenido del Módulo
                 </h3>
-                <div className="space-y-4">
+                <StaggerContainer className="space-y-4">
                   {moduleContent.sections.map((section, i) => (
-                    <div key={i} className="pb-4 border-b border-[rgba(0,0,0,0.1)] last:border-0">
+                    <StaggerItem key={i}>
+                    <div className="pb-4 border-b border-[rgba(0,0,0,0.1)] last:border-0">
                       <h4 className="font-semibold text-[#1A1A1A] mb-2 flex items-center gap-2">
                         <span className="w-6 h-6 rounded-full bg-[#0052B4] text-white text-xs flex items-center justify-center font-bold shrink-0">
                           {i + 1}
@@ -126,8 +130,9 @@ export const ModuleDetailPage: React.FC = () => {
                         {section.content}
                       </p>
                     </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerContainer>
               </div>
             </div>
 
@@ -192,7 +197,8 @@ export const ModuleDetailPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </AnimatedPage>
   );
 };

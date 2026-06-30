@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Bot, X, Send, Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { SPButton } from '../atoms/SPButton';
 import { SPInput } from '../atoms/SPInput';
@@ -237,10 +238,13 @@ export const DigitalCoach: React.FC = () => {
   };
 
   return (
-    <>
+    <AnimatePresence>
       {/* Floating Button */}
       {!isOpen && (
-        <button
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
           onClick={() => setIsOpen(true)}
           className="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-lg hover:shadow-2xl transition-all flex items-center justify-center z-50 group animate-pulse hover:animate-none"
           style={{
@@ -250,12 +254,17 @@ export const DigitalCoach: React.FC = () => {
           <Bot className="w-8 h-8 text-white group-hover:scale-110 transition-transform" />
           <div className="absolute -top-2 -right-2 w-3 h-3 bg-[#00C853] rounded-full border-2 border-white" />
           <div className="absolute inset-0 rounded-full animate-ping opacity-20" style={{ backgroundColor: theme.primary }} />
-        </button>
+        </motion.button>
       )}
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 w-[420px] h-[650px] bg-white rounded-3xl shadow-2xl border border-[rgba(0,0,0,0.1)] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-300">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          className="fixed bottom-6 right-6 w-[420px] h-[650px] bg-white rounded-3xl shadow-2xl border border-[rgba(0,0,0,0.1)] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-300">
           {/* Header */}
           <div
             className="p-5 rounded-t-3xl flex items-center justify-between relative overflow-hidden"
@@ -424,8 +433,8 @@ export const DigitalCoach: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 };

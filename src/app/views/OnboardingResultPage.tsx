@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem } from '../components/animations';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
 import { useOnboarding } from '../context/OnboardingContext';
@@ -94,8 +96,9 @@ export const OnboardingResultPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
-      <div className="max-w-4xl mx-auto">
+    <AnimatedPage>
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
+        <div className="max-w-4xl mx-auto">
         <div className="flex justify-center mb-8">
           <SkillPathLogo size="lg" variant="full" />
         </div>
@@ -136,69 +139,79 @@ export const OnboardingResultPage: React.FC = () => {
             Resumen de Tu Plan
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            <div className="flex items-start gap-4">
-              <div className="bg-[#F0F7FF] rounded-xl p-3">
-                {onboardingData.userType === 'student' ?
-                  <GraduationCap className="w-6 h-6 text-[#0052B4]" /> :
-                  <Briefcase className="w-6 h-6 text-[#0052B4]" />
-                }
+          <StaggerContainer className="grid md:grid-cols-2 gap-6 mb-8">
+            <StaggerItem>
+              <div className="flex items-start gap-4">
+                <div className="bg-[#F0F7FF] rounded-xl p-3">
+                  {onboardingData.userType === 'student' ?
+                    <GraduationCap className="w-6 h-6 text-[#0052B4]" /> :
+                    <Briefcase className="w-6 h-6 text-[#0052B4]" />
+                  }
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-1">Perfil</h3>
+                  <p className="text-[#404040]">
+                    {onboardingData.userType === 'student' ? 'Estudiante' : 'Profesional'} - {onboardingData.selectedCareer?.name || 'Carrera no especificada'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-1">Perfil</h3>
-                <p className="text-[#404040]">
-                  {onboardingData.userType === 'student' ? 'Estudiante' : 'Profesional'} - {onboardingData.selectedCareer?.name || 'Carrera no especificada'}
-                </p>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="flex items-start gap-4">
-              <div className="bg-[#F0F7FF] rounded-xl p-3">
-                <Target className="w-6 h-6 text-[#0052B4]" />
+            <StaggerItem>
+              <div className="flex items-start gap-4">
+                <div className="bg-[#F0F7FF] rounded-xl p-3">
+                  <Target className="w-6 h-6 text-[#0052B4]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-1">Nivel de Experiencia</h3>
+                  <p className="text-[#404040]">
+                    {onboardingData.experienceLevel === 'beginner' ? 'Principiante' :
+                     onboardingData.experienceLevel === 'intermediate' ? 'Intermedio' : 'Avanzado'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-1">Nivel de Experiencia</h3>
-                <p className="text-[#404040]">
-                  {onboardingData.experienceLevel === 'beginner' ? 'Principiante' :
-                   onboardingData.experienceLevel === 'intermediate' ? 'Intermedio' : 'Avanzado'}
-                </p>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="flex items-start gap-4">
-              <div className="bg-[#F0F7FF] rounded-xl p-3">
-                <Clock className="w-6 h-6 text-[#0052B4]" />
+            <StaggerItem>
+              <div className="flex items-start gap-4">
+                <div className="bg-[#F0F7FF] rounded-xl p-3">
+                  <Clock className="w-6 h-6 text-[#0052B4]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-1">Disponibilidad</h3>
+                  <p className="text-[#404040]">{onboardingData.availability || 'No especificada'}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-1">Disponibilidad</h3>
-                <p className="text-[#404040]">{onboardingData.availability || 'No especificada'}</p>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="flex items-start gap-4">
-              <div className="bg-[#F0F7FF] rounded-xl p-3">
-                <TrendingUp className="w-6 h-6 text-[#0052B4]" />
+            <StaggerItem>
+              <div className="flex items-start gap-4">
+                <div className="bg-[#F0F7FF] rounded-xl p-3">
+                  <TrendingUp className="w-6 h-6 text-[#0052B4]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-1">Duración Estimada</h3>
+                  <p className="text-[#404040]">
+                    {onboardingData.availability === '2-4 horas' ? '10-12 meses' :
+                     onboardingData.availability === '5-10 horas' ? '6-8 meses' :
+                     onboardingData.availability === '10-15 horas' ? '4-6 meses' : '3-4 meses'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-1">Duración Estimada</h3>
-                <p className="text-[#404040]">
-                  {onboardingData.availability === '2-4 horas' ? '10-12 meses' :
-                   onboardingData.availability === '5-10 horas' ? '6-8 meses' :
-                   onboardingData.availability === '10-15 horas' ? '4-6 meses' : '3-4 meses'}
-                </p>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="flex items-start gap-4">
-              <div className="bg-[#F0F7FF] rounded-xl p-3">
-                <CheckCircle className="w-6 h-6 text-[#0052B4]" />
+            <StaggerItem>
+              <div className="flex items-start gap-4">
+                <div className="bg-[#F0F7FF] rounded-xl p-3">
+                  <CheckCircle className="w-6 h-6 text-[#0052B4]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-1">Módulos</h3>
+                  <p className="text-[#404040]">16 módulos personalizados</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-1">Módulos</h3>
-                <p className="text-[#404040]">16 módulos personalizados</p>
-              </div>
-            </div>
-          </div>
+            </StaggerItem>
+          </StaggerContainer>
 
           <div className="bg-[#F8F9FA] rounded-xl p-6">
             <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
@@ -234,5 +247,6 @@ export const OnboardingResultPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </AnimatedPage>
   );
 };

@@ -5,6 +5,8 @@ import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { TrendingUp, Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 interface RoleSkill {
   name: string;
@@ -65,6 +67,7 @@ export const SimulatorPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -77,9 +80,10 @@ export const SimulatorPage: React.FC = () => {
             </p>
           </div>
 
+          <StaggerContainer>
           <div className="flex gap-4 mb-8">
             {roles.map((role) => (
-              <button
+              <StaggerItem key={role.id}><motion.button
                 key={role.id}
                 onClick={() => setSelectedRole(role.id)}
                 className={`flex-1 p-4 rounded-xl border-2 transition-all ${
@@ -87,11 +91,14 @@ export const SimulatorPage: React.FC = () => {
                     ? 'border-[#0052B4] bg-[#F0F7FF]'
                     : 'border-[rgba(0,0,0,0.1)] bg-white hover:border-[#0052B4]'
                 }`}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
               >
                 <h3 className="font-bold text-lg text-[#1A1A1A]">{role.title}</h3>
-              </button>
+              </motion.button></StaggerItem>
             ))}
           </div>
+          </StaggerContainer>
 
           <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)]">
             <h2 className="font-bold text-xl text-[#1A1A1A] mb-6">
@@ -166,6 +173,7 @@ export const SimulatorPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </AnimatedPage>
 
         <GeneratePlanModal
           isOpen={showGeneratePlan}

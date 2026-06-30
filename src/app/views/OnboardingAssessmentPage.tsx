@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage, StaggerContainer, StaggerItem } from '../components/animations';
 import { CheckCircle2, XCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
@@ -125,8 +127,9 @@ export const OnboardingAssessmentPage: React.FC = () => {
   const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
-      <div className="max-w-3xl mx-auto">
+    <AnimatedPage>
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
+        <div className="max-w-3xl mx-auto">
         <div className="flex justify-center mb-8">
           <SkillPathLogo size="lg" variant="full" />
         </div>
@@ -157,15 +160,15 @@ export const OnboardingAssessmentPage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="space-y-3 mb-6">
+          <StaggerContainer className="space-y-3 mb-6">
             {currentQuestion.options.map((option, index) => {
               const isSelected = selectedAnswer === index;
               const showCorrect = showFeedback && index === currentQuestion.correctAnswer;
               const showIncorrect = showFeedback && isSelected && !isCorrect;
 
               return (
+                <StaggerItem key={index}>
                 <button
-                  key={index}
                   onClick={() => handleAnswerSelect(index)}
                   disabled={showFeedback}
                   className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
@@ -190,9 +193,10 @@ export const OnboardingAssessmentPage: React.FC = () => {
                     {showIncorrect && <XCircle className="w-6 h-6 text-[#DC2626]" />}
                   </div>
                 </button>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
 
           {showFeedback && (
             <div className={`p-4 rounded-xl mb-6 ${
@@ -223,5 +227,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </AnimatedPage>
   );
 };

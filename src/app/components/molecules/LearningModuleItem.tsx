@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Check, Lock } from 'lucide-react';
 import { SPBadge } from '../atoms/SPBadge';
 import { cn } from '../../../lib/utils';
@@ -19,7 +20,9 @@ export const LearningModuleItem: React.FC<LearningModuleItemProps> = ({
   const isBlocked = status === 'blocked';
 
   return (
-    <div
+    <motion.div
+      whileHover={!isBlocked ? { y: -2, boxShadow: '0 8px 20px rgba(0,0,0,0.1)' } : {}}
+      whileTap={!isBlocked ? { scale: 0.99 } : {}}
       onClick={!isBlocked ? onClick : undefined}
       className={cn(
         'bg-white rounded-xl p-5 border border-[rgba(0,0,0,0.1)] transition-all duration-200',
@@ -50,6 +53,6 @@ export const LearningModuleItem: React.FC<LearningModuleItemProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

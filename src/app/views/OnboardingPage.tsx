@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem } from '../components/animations';
 import { ProfileCard } from '../components/molecules/ProfileCard';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
@@ -42,8 +44,9 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
-      <div className="max-w-4xl mx-auto">
+    <AnimatedPage>
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white px-6 py-12">
+        <div className="max-w-4xl mx-auto">
         {/* Logo */}
         <div className="flex justify-center mb-8">
           <SkillPathLogo size="lg" variant="full" />
@@ -66,7 +69,7 @@ export const OnboardingPage: React.FC = () => {
         </div>
 
         {/* Step Content */}
-        <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
+        <motion.div key={step} initial={{opacity: 0, x: 40}} animate={{opacity: 1, x: 0}} exit={{opacity: 0, x: -40}} transition={{duration: 0.3}} className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)] mb-6">
           {step === 1 && (
             <div>
               <h1 className="text-3xl font-bold text-[#1A1A1A] mb-4">
@@ -76,22 +79,26 @@ export const OnboardingPage: React.FC = () => {
                 Esto nos ayudará a personalizar tu experiencia de aprendizaje
               </p>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <ProfileCard
-                  icon={<GraduationCap className="w-12 h-12" />}
-                  title="Estudiante"
-                  description="Estoy estudiando o planeo estudiar una carrera universitaria o técnica."
-                  selected={userType === 'student'}
-                  onClick={() => setUserType('student')}
-                />
-                <ProfileCard
-                  icon={<Briefcase className="w-12 h-12" />}
-                  title="Profesional"
-                  description="Ya ejerzo una profesión y quiero mejorar o cambiar de área."
-                  selected={userType === 'professional'}
-                  onClick={() => setUserType('professional')}
-                />
-              </div>
+              <StaggerContainer className="grid md:grid-cols-2 gap-6">
+                <StaggerItem>
+                  <ProfileCard
+                    icon={<GraduationCap className="w-12 h-12" />}
+                    title="Estudiante"
+                    description="Estoy estudiando o planeo estudiar una carrera universitaria o técnica."
+                    selected={userType === 'student'}
+                    onClick={() => setUserType('student')}
+                  />
+                </StaggerItem>
+                <StaggerItem>
+                  <ProfileCard
+                    icon={<Briefcase className="w-12 h-12" />}
+                    title="Profesional"
+                    description="Ya ejerzo una profesión y quiero mejorar o cambiar de área."
+                    selected={userType === 'professional'}
+                    onClick={() => setUserType('professional')}
+                  />
+                </StaggerItem>
+              </StaggerContainer>
             </div>
           )}
 
@@ -198,7 +205,7 @@ export const OnboardingPage: React.FC = () => {
                 return (
                   <div className="grid md:grid-cols-1 gap-4 max-h-[500px] overflow-y-auto pr-2">
                     {specializations.map((spec) => (
-                      <button
+                      <motion.button
                         key={spec.id}
                         onClick={() => setSpecialization(spec.name)}
                         className={`p-6 rounded-xl border-2 transition-all text-left ${
@@ -206,6 +213,8 @@ export const OnboardingPage: React.FC = () => {
                             ? 'border-[#0052B4] bg-[#F0F7FF]'
                             : 'border-[rgba(0,0,0,0.1)] bg-white hover:border-[#0052B4]'
                         }`}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
                       >
                         <div className="flex items-start gap-4">
                           <Target className="w-8 h-8 text-[#0052B4] flex-shrink-0 mt-1" />
@@ -228,7 +237,7 @@ export const OnboardingPage: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 );
@@ -247,7 +256,7 @@ export const OnboardingPage: React.FC = () => {
 
               <div className="grid md:grid-cols-4 gap-4">
                 {['2-4 horas', '5-10 horas', '10-15 horas', '15+ horas'].map((hours) => (
-                  <button
+                  <motion.button
                     key={hours}
                     onClick={() => setAvailability(hours)}
                     className={`p-6 rounded-xl border-2 transition-all ${
@@ -255,10 +264,12 @@ export const OnboardingPage: React.FC = () => {
                         ? 'border-[#0052B4] bg-[#F0F7FF]'
                         : 'border-[rgba(0,0,0,0.1)] bg-white hover:border-[#0052B4]'
                     }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
                     <Clock className="w-8 h-8 text-[#0052B4] mb-3 mx-auto" />
                     <p className="font-bold text-[#1A1A1A] text-center">{hours}</p>
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </div>
@@ -273,29 +284,35 @@ export const OnboardingPage: React.FC = () => {
                 En {selectedCareer?.name || 'tu área'}
               </p>
 
-              <div className="grid md:grid-cols-3 gap-4">
-                <ProfileCard
-                  icon={<GraduationCap className="w-10 h-10" />}
-                  title="Principiante"
-                  description="Recién empezando. Poco o nada de experiencia en el área."
-                  selected={experienceLevel === 'beginner'}
-                  onClick={() => setExperienceLevel('beginner')}
-                />
-                <ProfileCard
-                  icon={<Code className="w-10 h-10" />}
-                  title="Intermedio"
-                  description="Tengo algunos conocimientos y práctica en el área."
-                  selected={experienceLevel === 'intermediate'}
-                  onClick={() => setExperienceLevel('intermediate')}
-                />
-                <ProfileCard
-                  icon={<Briefcase className="w-10 h-10" />}
-                  title="Avanzado"
-                  description="Experiencia considerable. Busco especialización."
-                  selected={experienceLevel === 'advanced'}
-                  onClick={() => setExperienceLevel('advanced')}
-                />
-              </div>
+              <StaggerContainer className="grid md:grid-cols-3 gap-4">
+                <StaggerItem>
+                  <ProfileCard
+                    icon={<GraduationCap className="w-10 h-10" />}
+                    title="Principiante"
+                    description="Recién empezando. Poco o nada de experiencia en el área."
+                    selected={experienceLevel === 'beginner'}
+                    onClick={() => setExperienceLevel('beginner')}
+                  />
+                </StaggerItem>
+                <StaggerItem>
+                  <ProfileCard
+                    icon={<Code className="w-10 h-10" />}
+                    title="Intermedio"
+                    description="Tengo algunos conocimientos y práctica en el área."
+                    selected={experienceLevel === 'intermediate'}
+                    onClick={() => setExperienceLevel('intermediate')}
+                  />
+                </StaggerItem>
+                <StaggerItem>
+                  <ProfileCard
+                    icon={<Briefcase className="w-10 h-10" />}
+                    title="Avanzado"
+                    description="Experiencia considerable. Busco especialización."
+                    selected={experienceLevel === 'advanced'}
+                    onClick={() => setExperienceLevel('advanced')}
+                  />
+                </StaggerItem>
+              </StaggerContainer>
             </div>
           )}
 
@@ -443,7 +460,7 @@ export const OnboardingPage: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {submitError && step === totalSteps && (
           <div className="mb-4 bg-[#FEE2E2] border border-[#DC2626] text-[#DC2626] px-4 py-3 rounded-xl text-sm">
@@ -483,5 +500,6 @@ export const OnboardingPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </AnimatedPage>
   );
 };

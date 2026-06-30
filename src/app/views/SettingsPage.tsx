@@ -5,6 +5,8 @@ import { SPButton } from '../components/atoms/SPButton';
 import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
 import { useOnboarding } from '../context/OnboardingContext';
 import { User, Mail, Lock, Bell, Shield, CreditCard, GraduationCap, Briefcase } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 export const SettingsPage: React.FC = () => {
   const { onboardingData } = useOnboarding();
@@ -24,6 +26,7 @@ export const SettingsPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="mb-8">
@@ -32,9 +35,9 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-2 mb-6 border-b border-[rgba(0,0,0,0.1)] overflow-x-auto">
+          <motion.div layout className="flex gap-2 mb-6 border-b border-[rgba(0,0,0,0.1)] overflow-x-auto">
             {tabs.map((tab) => (
-              <button
+              <motion.button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-3 border-b-2 transition-all whitespace-nowrap ${
@@ -42,12 +45,14 @@ export const SettingsPage: React.FC = () => {
                     ? 'border-[#0052B4] text-[#0052B4]'
                     : 'border-transparent text-[#404040] hover:text-[#1A1A1A]'
                 }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
                 {tab.icon}
                 <span className="font-semibold">{tab.label}</span>
-              </button>
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
 
           {/* Tab Content */}
           <div className="bg-white rounded-2xl p-8 border border-[rgba(0,0,0,0.1)]">
@@ -253,6 +258,7 @@ export const SettingsPage: React.FC = () => {
             )}
           </div>
         </div>
+        </AnimatedPage>
 
         {/* Generate Plan Modal */}
         <GeneratePlanModal

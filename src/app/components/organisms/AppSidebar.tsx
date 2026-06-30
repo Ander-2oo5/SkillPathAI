@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { useNavigate, useLocation } from 'react-router';
 import {
   LayoutDashboard,
@@ -46,7 +47,7 @@ export const AppSidebar: React.FC = () => {
   };
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-72 bg-white border-r border-[rgba(0,0,0,0.08)] flex flex-col">
+    <motion.aside initial={{x: -280}} animate={{x: 0}} transition={{duration: 0.4, ease: 'easeOut'}} className="fixed left-0 top-0 h-screen w-72 bg-white border-r border-[rgba(0,0,0,0.08)] flex flex-col">
       {/* Logo Section */}
       <div className="p-6 border-b border-[rgba(0,0,0,0.08)]">
         <SkillPathLogo size="md" variant="full" />
@@ -59,9 +60,10 @@ export const AppSidebar: React.FC = () => {
           {academicNavItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <button
+              <motion.button
                 key={item.path}
                 onClick={() => navigate(item.path)}
+                whileHover={!isActive ? { scale: 1.02, x: 2 } : undefined}
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left',
                   isActive
@@ -71,7 +73,7 @@ export const AppSidebar: React.FC = () => {
               >
                 <span className={cn(isActive && 'text-[#000000]')}>{item.icon}</span>
                 <span className="font-medium">{item.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -81,9 +83,10 @@ export const AppSidebar: React.FC = () => {
           {administrativeNavItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <button
+              <motion.button
                 key={item.path}
                 onClick={() => navigate(item.path)}
+                whileHover={!isActive ? { scale: 1.02, x: 2 } : undefined}
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left',
                   isActive
@@ -93,7 +96,7 @@ export const AppSidebar: React.FC = () => {
               >
                 <span className={cn(isActive && 'text-[#000000]')}>{item.icon}</span>
                 <span className="font-medium">{item.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -116,14 +119,15 @@ export const AppSidebar: React.FC = () => {
           </div>
         </button>
 
-        <button
+        <motion.button
           onClick={handleLogout}
+          whileTap={{ scale: 0.98 }}
           className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-[#FEE2E2] text-[#DC2626] cursor-pointer transition-all"
         >
           <LogOut className="w-5 h-5" />
           <span className="font-medium text-sm">Cerrar Sesión</span>
-        </button>
+        </motion.button>
       </div>
-    </aside>
+    </motion.aside>
   );
 };

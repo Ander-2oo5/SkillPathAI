@@ -5,6 +5,8 @@ import { LearningModuleItem } from '../components/molecules/LearningModuleItem';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 interface Module {
   id: string;
@@ -55,6 +57,7 @@ export const LearningPathPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -73,18 +76,19 @@ export const LearningPathPage: React.FC = () => {
               </span>
             </div>
             <div className="w-full bg-[#F8F9FA] rounded-full h-3 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-[#0052B4] to-[#00C853] h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${((modules.filter(m => m.status === 'completed').length + modules.filter(m => m.status === 'in-progress').length) / modules.length) * 100}%`
-                }}
+              <motion.div
+                className="bg-gradient-to-r from-[#0052B4] to-[#00C853] h-full rounded-full"
+                initial={{ width: 0 }}
+                animate={{ width: `${((modules.filter(m => m.status === 'completed').length + modules.filter(m => m.status === 'in-progress').length) / modules.length) * 100}%` }}
+                transition={{ duration: 1, ease: 'easeOut' }}
               />
             </div>
           </div>
 
+          <StaggerContainer>
           <div className="relative">
             {modules.map((module, index) => (
-              <div key={index} className="relative">
+              <StaggerItem key={index}><div key={index} className="relative">
                   <LearningModuleItem
                     title={module.title}
                     status={module.status as any}
@@ -97,9 +101,10 @@ export const LearningPathPage: React.FC = () => {
                     <div className="w-0.5 h-6 bg-gradient-to-b from-[#0052B4] to-[#00C853] opacity-30" />
                   </div>
                 )}
-              </div>
+              </div></StaggerItem>
             ))}
           </div>
+          </StaggerContainer>
 
           <div className="mt-8 bg-[#E0F2FE] border border-[#0052B4]/20 rounded-xl p-5">
             <p className="text-[#1A1A1A] text-sm">
@@ -108,6 +113,7 @@ export const LearningPathPage: React.FC = () => {
             </p>
           </div>
         </div>
+        </AnimatedPage>
       </main>
     </div>
   );

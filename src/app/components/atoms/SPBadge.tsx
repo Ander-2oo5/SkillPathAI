@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 
 interface SPBadgeProps {
@@ -23,8 +24,8 @@ export const SPBadge: React.FC<SPBadgeProps> = ({ variant, children, className }
   };
 
   return (
-    <span className={cn(baseStyles, variants[variant], className)}>
+    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }} className={cn(baseStyles, variants[variant], className)}>
       {children}
-    </span>
+    </motion.span>
   );
 };

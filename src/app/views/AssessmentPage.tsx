@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage, StaggerContainer, StaggerItem } from '../components/animations';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { GeneratePlanModal } from '../components/organisms/GeneratePlanModal';
@@ -83,10 +85,11 @@ export const AssessmentPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FA]">
-      <AppSidebar />
+    <AnimatedPage>
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
 
-      <main className="flex-1 ml-72 p-8">
+        <main className="flex-1 ml-72 p-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -152,10 +155,10 @@ export const AssessmentPage: React.FC = () => {
               {question?.question}
             </h2>
 
-            <div className="space-y-3 mb-8">
+            <StaggerContainer className="space-y-3 mb-8">
               {question?.options.map((option, index) => (
+                <StaggerItem key={index}>
                 <button
-                  key={index}
                   onClick={() => setSelectedAnswer(index)}
                   className={`w-full p-4 rounded-xl border-2 transition-all text-left ${
                     selectedAnswer === index
@@ -178,8 +181,9 @@ export const AssessmentPage: React.FC = () => {
                     <span className="text-[#1A1A1A]">{option}</span>
                   </div>
                 </button>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
 
             <div className="flex gap-4">
               <SPButton
@@ -214,7 +218,8 @@ export const AssessmentPage: React.FC = () => {
           onClose={() => setShowGeneratePlan(false)}
           context="assessment"
         />
-      </main>
-    </div>
+        </main>
+      </div>
+    </AnimatedPage>
   );
 };

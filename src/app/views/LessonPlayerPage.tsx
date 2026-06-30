@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage } from '../components/animations';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { useOnboarding } from '../context/OnboardingContext';
@@ -60,10 +62,11 @@ export const LessonPlayerPage: React.FC = () => {
   const exampleTitle = lessonContent?.exampleTitle || '';
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FA]">
-      <AppSidebar />
+    <AnimatedPage>
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
 
-      <main className="flex-1 ml-72 p-8">
+        <main className="flex-1 ml-72 p-8">
         <div className="max-w-7xl mx-auto">
           <div className="mb-6">
             <div className="flex items-center gap-2 text-sm text-[#404040] mb-2">
@@ -154,7 +157,8 @@ export const LessonPlayerPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </AnimatedPage>
   );
 };

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { motion } from 'motion/react';
+import { AnimatedPage } from '../components/animations';
 import { AppSidebar } from '../components/organisms/AppSidebar';
 import { SPButton } from '../components/atoms/SPButton';
 import { api } from '../../lib/api';
@@ -90,10 +92,11 @@ export const ModuleAssessmentPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FA]">
-      <AppSidebar />
+    <AnimatedPage>
+      <div className="flex min-h-screen bg-[#F8F9FA]">
+        <AppSidebar />
 
-      <main className="flex-1 ml-72 p-8">
+        <main className="flex-1 ml-72 p-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -262,7 +265,8 @@ export const ModuleAssessmentPage: React.FC = () => {
             </div>
           ) : null}
         </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </AnimatedPage>
   );
 };

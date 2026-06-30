@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { X, Sparkles, Target, Clock, TrendingUp } from 'lucide-react';
 import { SPButton } from '../atoms/SPButton';
@@ -17,8 +18,6 @@ export const GeneratePlanModal: React.FC<GeneratePlanModalProps> = ({
   const navigate = useNavigate();
   const [generating, setGenerating] = React.useState(false);
 
-  if (!isOpen) return null;
-
   const handleGenerate = async () => {
     setGenerating(true);
 
@@ -31,8 +30,21 @@ export const GeneratePlanModal: React.FC<GeneratePlanModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <AnimatePresence>
+      {isOpen && (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
+      >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 20 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-[rgba(0,0,0,0.1)] p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -119,7 +131,9 @@ export const GeneratePlanModal: React.FC<GeneratePlanModalProps> = ({
             </SPButton>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+      </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

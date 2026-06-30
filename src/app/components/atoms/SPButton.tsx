@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 
 interface SPButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -35,11 +36,13 @@ export const SPButton: React.FC<SPButtonProps> = ({
   };
 
   return (
-    <button
+    <motion.button
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
       className={cn(baseStyles, variants[variant], sizes[size], className)}
       {...props}
     >
       {children}
-    </button>
+    </motion.button>
   );
 };

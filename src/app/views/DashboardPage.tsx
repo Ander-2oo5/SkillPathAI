@@ -7,6 +7,8 @@ import { RecommendationModal } from '../components/organisms/RecommendationModal
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { CheckCircle, Lightbulb, Target, TrendingUp, Plus, X, Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem, SlideIn } from '../components/animations';
 
 interface DailyTask {
   id: number;
@@ -116,6 +118,7 @@ export const DashboardPage: React.FC = () => {
       <AppSidebar />
 
       <main className="flex-1 ml-72 p-8">
+        <AnimatedPage>
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">
@@ -128,36 +131,38 @@ export const DashboardPage: React.FC = () => {
             </p>
           </div>
 
+          <StaggerContainer>
           <div className="grid md:grid-cols-4 gap-6 mb-8">
-            <StatCard
+            <StaggerItem><StatCard
               icon={<Target className="w-6 h-6" />}
               label="Módulos Completados"
               value={progressLoading ? '...' : `${completedModules}/${modules.length}`}
               color="#00C853"
-            />
-            <StatCard
+            /></StaggerItem>
+            <StaggerItem><StatCard
               icon={<TrendingUp className="w-6 h-6" />}
               label="Racha de Días"
               value="0 días"
               color="#0052B4"
-            />
-            <StatCard
+            /></StaggerItem>
+            <StaggerItem><StatCard
               icon={<CheckCircle className="w-6 h-6" />}
               label="Habilidades Adquiridas"
               value="0"
               color="#F59E0B"
-            />
-            <StatCard
+            /></StaggerItem>
+            <StaggerItem><StatCard
               icon={<Lightbulb className="w-6 h-6" />}
               label="Índice de Empleabilidad"
               value="0%"
               color="#DC2626"
-            />
+            /></StaggerItem>
           </div>
+          </StaggerContainer>
 
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <div className="bg-gradient-to-br from-[#0052B4] to-[#0B192C] rounded-2xl p-6 text-white">
+              <SlideIn direction="left"><div className="bg-gradient-to-br from-[#0052B4] to-[#0B192C] rounded-2xl p-6 text-white">
                 <div className="flex items-start gap-4">
                   <div className="bg-white/20 rounded-full p-3">
                     <Lightbulb className="w-6 h-6" />
@@ -176,9 +181,9 @@ export const DashboardPage: React.FC = () => {
                     </SPButton>
                   </div>
                 </div>
-              </div>
+              </div></SlideIn>
 
-              <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)]">
+              <SlideIn direction="up"><div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)]">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-bold text-xl text-[#1A1A1A]">Tareas de Hoy</h2>
                   <button
@@ -258,10 +263,10 @@ export const DashboardPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
-              </div>
+              </div></SlideIn>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] flex flex-col items-center justify-center">
+            <SlideIn direction="right"><div className="bg-white rounded-2xl p-6 border border-[rgba(0,0,0,0.1)] flex flex-col items-center justify-center">
               <h2 className="font-bold text-xl text-[#1A1A1A] mb-6">Progreso Global</h2>
               {progressLoading ? (
                 <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
@@ -281,8 +286,9 @@ export const DashboardPage: React.FC = () => {
                 Continuar Aprendiendo
               </SPButton>
             </div>
+            </SlideIn>
           </div>
-        </div>
+          </div></AnimatedPage>
 
         <RecommendationModal
           isOpen={showRecommendations}
@@ -301,11 +307,11 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-xl p-5 border border-[rgba(0,0,0,0.1)]">
+  <motion.div className="bg-white rounded-xl p-5 border border-[rgba(0,0,0,0.1)]" whileHover={{ y: -4, boxShadow: '0 12px 24px rgba(0,0,0,0.1)' }}>
     <div className="flex items-center gap-3 mb-2">
       <div style={{ color }}>{icon}</div>
       <span className="text-[#404040] text-sm">{label}</span>
     </div>
     <p className="text-2xl font-bold text-[#1A1A1A]">{value}</p>
-  </div>
+  </motion.div>
 );
