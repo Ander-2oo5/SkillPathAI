@@ -55,12 +55,13 @@ npm run dev
 
 El frontend se abre en `http://localhost:5173`.
 
-## Usuario de pruebas
+## Usuarios de prueba
 
-| Campo    | Valor          |
-|----------|----------------|
-| Email    | test@test.com  |
-| Contraseña | 123456       |
+| Usuario      | Email                | Contraseña   |
+|--------------|----------------------|--------------|
+| Usuario 1    | usuario1@test.com    | Test12345    |
+| Usuario 2    | usuario2@test.com    | Test12345    |
+| Usuario 3    | usuario3@test.com    | Test12345    |
 
 Puedes crear más usuarios desde `POST /api/auth/signup`.
 
@@ -87,6 +88,9 @@ Documentación Swagger disponible en `http://localhost:3001/api/docs`.
 | GET | `/api/careers/content/:categoryId/lessons` | Contenido de lecciones |
 | GET | `/api/careers/content/:categoryId/analysis` | Análisis de mercado |
 | GET | `/api/careers/content/:categoryId/tasks` | Tareas diarias |
+| GET | `/api/careers/content/:categoryId/modules/:moduleId` | Contenido de un módulo |
+| GET | `/api/careers/content/:categoryId/modules/:moduleId/questions` | Preguntas de evaluación del módulo |
+| POST | `/api/onboarding/modules/:categoryId/:moduleId/assess` | Enviar respuestas del módulo y desbloquear siguiente |
 
 ## Scripts útiles
 
