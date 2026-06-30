@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile      Profile?
+}
+
+model Profile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  userType        String?
+  experienceLevel String?
+  availability    String?
+  cvUrl           String?
+  assessmentScore Int?
+  specialization  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id])
+  learningPath   LearningPath?
+}
+
+model LearningPath {
+  id        String   @id @default(uuid())
+  profileId String   @unique
+  modules   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile    Profile @relation(fields: [profileId], references: [id])
+}
+
+model CareerCategory {
+  id          String   @id
+  name        String
+  icon        String
+  description String?
+  careers     Career[]
+  questions   AssessmentQuestion[]
+}
+
+model Career {
+  id         String          @id
+  name       String
+  categoryId String
+  type       String
+
+  category        CareerCategory   @relation(fields: [categoryId], references: [id])
+  specializations Specialization[]
+}
+
+model Specialization {
+  id          String @id
+  careerId    String
+  name        String
+  description String
+  skills      Json
+
+  career Career @relation(fields: [careerId], references: [id])
+}
+
+model AssessmentQuestion {
+  id               String @id
+  careerCategoryId String
+  question         String
+  options          Json
+  correctAnswer    Int
+  difficulty       String
+
+  category CareerCategory @relation(fields: [careerCategoryId], references: [id])
+}
