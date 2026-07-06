@@ -14,6 +14,7 @@ interface Question {
   options: string[];
   correctAnswer: number;
   difficulty: string;
+  explanation?: string;
 }
 
 export const OnboardingAssessmentPage: React.FC = () => {
@@ -26,18 +27,25 @@ export const OnboardingAssessmentPage: React.FC = () => {
   const [isComplete, setIsComplete] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
+  const [wrongQuestionIds, setWrongQuestionIds] = useState<string[]>([]);
 
   useEffect(() => {
+    const careerId = onboardingData.selectedCareer?.id;
     const categoryId = onboardingData.selectedCareer?.category;
-    if (!categoryId) {
+    if (!categoryId || !careerId) {
       navigate('/onboarding');
       return;
     }
-    api.careers.getQuestions<Question[]>(categoryId)
+    api.ai.assessment.generate({
+      careerId,
+      categoryId,
+      experienceLevel: onboardingData.experienceLevel || 'beginner',
+      count: 5,
+    })
       .then(setQuestions)
       .catch(() => navigate('/onboarding-result'))
       .finally(() => setLoading(false));
-  }, [onboardingData.selectedCareer, navigate]);
+  }, [onboardingData.selectedCareer, onboardingData.experienceLevel, navigate]);
 
   if (loading || !onboardingData.selectedCareer || questions.length === 0 && !loading) {
     return (
@@ -72,6 +80,13 @@ export const OnboardingAssessmentPage: React.FC = () => {
           (answer, idx) => answer === questions[idx].correctAnswer
         ).length;
         const scorePercentage = Math.round((correctCount / questions.length) * 100);
+
+        const wrongIds = questions
+          .filter((q, idx) => newAnswers[idx] !== q.correctAnswer)
+          .map((q) => q.id);
+        setWrongQuestionIds(wrongIds);
+        localStorage.setItem('wrongQuestionIds', JSON.stringify(wrongIds));
+
         updateOnboardingData({ assessmentScore: scorePercentage });
         setIsComplete(true);
       }
