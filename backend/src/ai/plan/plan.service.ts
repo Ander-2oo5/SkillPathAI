@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { generateText } from 'ai';
+import { generateObject } from 'ai';
 import { AiService } from '../ai.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LearningPathSchema } from './learning-path.schema';
@@ -30,56 +30,25 @@ export class PlanService {
 El usuario tuvo dificultades con estas preguntas del test técnico:
 - ${wrongTopics || 'Ninguna en particular, desea un plan completo cubriendo todos los fundamentos.'}
 
-Devuelve SOLO un JSON válido con esta estructura exacta (sin markdown):
-{
-  "modules": [
-    {
-      "id": "mod-1",
-      "title": "Nombre del módulo",
-      "status": "blocked",
-      "description": "Descripción del módulo",
-      "lessons": [
-        {
-          "title": "Nombre de la lección",
-          "notes": [{ "title": "Título de nota", "content": "Contenido teórico" }],
-          "practicalExample": "Ejemplo práctico detallado",
-          "exampleTitle": "Título del ejemplo"
-        }
-      ],
-      "flashcards": [
-        { "id": 1, "question": "Pregunta", "answer": "Respuesta" }
-      ],
-      "quiz": [
-        {
-          "id": "quiz-1",
-          "question": "Pregunta",
-          "options": ["op1", "op2", "op3", "op4"],
-          "correctAnswer": 0,
-          "explanation": "Explicación"
-        }
-      ],
-      "tasks": [
-        { "id": 1, "title": "Tarea", "completed": false, "category": "practice" }
-      ]
-    }
-  ]
-}
+La ruta debe tener entre 4 y 8 módulos que cubran desde fundamentos hasta temas avanzados.
+Cada módulo debe incluir:
+- lessons: arreglo de lecciones con notas teóricas (notes) y un ejemplo práctico (practicalExample) con su título (exampleTitle)
+- flashcards: tarjetas de repaso con pregunta y respuesta
+- quiz: preguntas de opción múltiple con su respuesta correcta y explicación
+- tasks: tareas prácticas diarias
 
-La ruta debe tener entre 4 y 8 módulos. Distribuye en orden progresivo de dificultad. Usa siempre español.`;
+Distribuye los módulos en orden progresivo de dificultad. Usa siempre español.`;
 
-    const { text } = await generateText({
+    const { object } = await generateObject({
       model: this.aiService.getModel(),
+      schema: LearningPathSchema,
       prompt,
     });
 
-    const jsonStr = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-    const parsed = JSON.parse(jsonStr);
-    const validated = LearningPathSchema.parse(parsed);
-
     const savedPath = await this.prisma.learningPath.upsert({
       where: { profileId: profile.id },
-      update: { modules: validated.modules as any },
-      create: { profileId: profile.id, modules: validated.modules as any },
+      update: { modules: object.modules as any },
+      create: { profileId: profile.id, modules: object.modules as any },
     });
 
     return savedPath;

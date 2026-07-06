@@ -14,7 +14,6 @@ interface Question {
   options: string[];
   correctAnswer: number;
   difficulty: string;
-  explanation?: string;
 }
 
 export const OnboardingAssessmentPage: React.FC = () => {
@@ -27,50 +26,23 @@ export const OnboardingAssessmentPage: React.FC = () => {
   const [isComplete, setIsComplete] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [wrongQuestionIds, setWrongQuestionIds] = useState<string[]>([]);
 
   useEffect(() => {
-    const careerId = onboardingData.selectedCareer?.id;
     const categoryId = onboardingData.selectedCareer?.category;
-    if (!categoryId || !careerId) {
+    if (!categoryId) {
       navigate('/onboarding');
       return;
     }
-    setLoading(true);
-    setError(null);
-    api.ai.assessment.generate({
-      careerId,
-      categoryId,
-      experienceLevel: onboardingData.experienceLevel || 'beginner',
-      count: 5,
-    })
+    api.careers.getQuestions<Question[]>(categoryId)
       .then(setQuestions)
-      .catch((err: any) => setError(err.message || 'Error al generar preguntas'))
+      .catch(() => navigate('/onboarding-result'))
       .finally(() => setLoading(false));
-  }, [onboardingData.selectedCareer, onboardingData.experienceLevel, navigate]);
+  }, [onboardingData.selectedCareer, navigate]);
 
-  if (loading || !onboardingData.selectedCareer) {
+  if (loading || !onboardingData.selectedCareer || questions.length === 0 && !loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center px-6">
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-[rgba(0,0,0,0.1)] text-center max-w-md">
-          <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-            <XCircle className="w-8 h-8 text-red-500" />
-          </div>
-          <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">Error al generar preguntas</h2>
-          <p className="text-[#404040] text-sm mb-6">{error}</p>
-          <SPButton variant="primary" onClick={() => window.location.reload()}>
-            Reintentar
-          </SPButton>
-        </div>
       </div>
     );
   }
@@ -100,13 +72,6 @@ export const OnboardingAssessmentPage: React.FC = () => {
           (answer, idx) => answer === questions[idx].correctAnswer
         ).length;
         const scorePercentage = Math.round((correctCount / questions.length) * 100);
-
-        const wrongIds = questions
-          .filter((q, idx) => newAnswers[idx] !== q.correctAnswer)
-          .map((q) => q.id);
-        setWrongQuestionIds(wrongIds);
-        localStorage.setItem('wrongQuestionIds', JSON.stringify(wrongIds));
-
         updateOnboardingData({ assessmentScore: scorePercentage });
         setIsComplete(true);
       }

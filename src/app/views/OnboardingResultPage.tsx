@@ -1,53 +1,91 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { AnimatedPage, StaggerContainer, StaggerItem } from '../components/animations';
+import { AnimatedPage, FadeIn, StaggerContainer, StaggerItem } from '../components/animations';
 import { SPButton } from '../components/atoms/SPButton';
 import { SkillPathLogo } from '../components/organisms/SkillPathLogo';
 import { useOnboarding } from '../context/OnboardingContext';
 import { api } from '../../lib/api';
 import { CheckCircle, Target, Clock, TrendingUp, GraduationCap, Briefcase, Loader2 } from 'lucide-react';
 
-interface Module {
-  id: string;
-  title: string;
-  description: string;
-  status: 'completed' | 'in-progress' | 'blocked';
-}
+const getModulesByCareer = (category?: string): string[] => {
+  const modulesByCategory: Record<string, string[]> = {
+    tech: [
+      'Fundamentos de Programación',
+      'Estructuras de Datos y Algoritmos',
+      'Desarrollo Web Frontend',
+      'Bases de Datos',
+      'Control de Versiones con Git'
+    ],
+    engineering: [
+      'Fundamentos de Física Aplicada',
+      'Matemáticas para Ingeniería',
+      'Mecánica de Materiales',
+      'CAD y Diseño Técnico',
+      'Gestión de Proyectos'
+    ],
+    health: [
+      'Anatomía y Fisiología Básica',
+      'Principios de Farmacología',
+      'Bioseguridad y Asepsia',
+      'Primeros Auxilios',
+      'Ética Médica'
+    ],
+    business: [
+      'Fundamentos de Contabilidad',
+      'Análisis Financiero Básico',
+      'Marketing Digital',
+      'Gestión de Recursos Humanos',
+      'Excel Avanzado para Negocios'
+    ],
+    design: [
+      'Teoría del Color y Composición',
+      'Diseño con Herramientas Digitales',
+      'Tipografía y Jerarquía Visual',
+      'UX/UI Fundamentals',
+      'Portafolio Profesional'
+    ],
+    education: [
+      'Pedagogía y Didáctica',
+      'Psicología del Aprendizaje',
+      'Evaluación Educativa',
+      'Tecnología en el Aula',
+      'Planificación Curricular'
+    ],
+    law: [
+      'Introducción al Derecho',
+      'Derecho Constitucional',
+      'Metodología Jurídica',
+      'Argumentación Legal',
+      'Redacción de Documentos Legales'
+    ],
+    communication: [
+      'Redacción Periodística',
+      'Producción Audiovisual',
+      'Marketing de Contenidos',
+      'Redes Sociales y Comunidades',
+      'Storytelling Digital'
+    ],
+    default: [
+      'Fundamentos de tu Área',
+      'Metodología de Estudio',
+      'Herramientas Digitales Esenciales',
+      'Habilidades Blandas',
+      'Proyecto Práctico Inicial'
+    ]
+  };
+
+  return modulesByCategory[category || 'default'] || modulesByCategory.default;
+};
 
 export const OnboardingResultPage: React.FC = () => {
   const navigate = useNavigate();
   const { onboardingData, checkProfile } = useOnboarding();
   const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState(false);
-  const [modules, setModules] = useState<Module[]>([]);
-  const [planError, setPlanError] = useState<string | null>(null);
 
   useEffect(() => {
     checkProfile().finally(() => setLoading(false));
   }, [checkProfile]);
-
-  useEffect(() => {
-    if (!loading && onboardingData.selectedCareer) {
-      const wrongIds: string[] = JSON.parse(localStorage.getItem('wrongQuestionIds') || '[]');
-      if (wrongIds.length > 0 || onboardingData.assessmentScore !== null) {
-        setGenerating(true);
-        setPlanError(null);
-        api.ai.plan.generate(wrongIds)
-          .then((path: any) => {
-            if (path?.modules) {
-              setModules(path.modules);
-            }
-          })
-          .catch((err: any) => {
-            setPlanError(err.message || 'Error al generar el plan');
-          })
-          .finally(() => setGenerating(false));
-      } else {
-        setGenerating(false);
-      }
-    }
-  }, [loading, onboardingData.selectedCareer, onboardingData.assessmentScore]);
 
   if (loading) {
     return (
@@ -175,66 +213,21 @@ export const OnboardingResultPage: React.FC = () => {
             </StaggerItem>
           </StaggerContainer>
 
-          {generating ? (
-            <div className="bg-[#F8F9FA] rounded-xl p-8 text-center">
-              <Loader2 className="w-8 h-8 animate-spin text-[#0052B4] mx-auto mb-4" />
-              <p className="text-[#404040]">La IA está generando tu ruta de aprendizaje personalizada...</p>
-            </div>
-          ) : planError ? (
-            <div className="bg-[#F8F9FA] rounded-xl p-6">
-              <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
-                Módulos Recomendados:
-              </h3>
-              <p className="text-[#DC2626] text-sm mb-4">{planError}</p>
-              <ul className="space-y-3">
-                {modules.length === 0 && onboardingData.selectedCareer?.category && (
-                  (() => {
-                    const fallback: Record<string, string[]> = {
-                      tech: ['Fundamentos de Programación', 'Estructuras de Datos y Algoritmos', 'Desarrollo Web Frontend', 'Bases de Datos', 'Control de Versiones con Git'],
-                      default: ['Fundamentos del Área', 'Metodología de Estudio', 'Herramientas Digitales', 'Habilidades Blandas', 'Proyecto Práctico']
-                    };
-                    return (fallback[onboardingData.selectedCareer.category] || fallback.default).map((m, i) => (
-                      <li key={i} className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#0052B4] flex items-center justify-center text-white font-bold text-sm">{i + 1}</div>
-                        <span className="text-[#1A1A1A]">{m}</span>
-                      </li>
-                    ));
-                  })()
-                )}
-              </ul>
-            </div>
-          ) : (
-            <div className="bg-[#F8F9FA] rounded-xl p-6">
-              <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
-                {modules.length > 0 ? 'Tu Ruta de Aprendizaje Generada por IA:' : 'Módulos Recomendados:'}
-              </h3>
-              <ul className="space-y-3">
-                {(modules.length > 0 ? modules : (
-                  onboardingData.selectedCareer?.category ? (
-                    (() => {
-                      const fallback: Record<string, string[]> = {
-                        tech: ['Fundamentos de Programación', 'Estructuras de Datos y Algoritmos', 'Desarrollo Web Frontend', 'Bases de Datos', 'Control de Versiones con Git'],
-                        default: ['Fundamentos del Área', 'Metodología de Estudio', 'Herramientas Digitales', 'Habilidades Blandas', 'Proyecto Práctico']
-                      };
-                      return (fallback[onboardingData.selectedCareer.category] || fallback.default).map((title) => ({ id: title, title, description: '', status: 'blocked' as const }));
-                    })()
-                  ) : []
-                )).map((module, index) => (
-                  <li key={module.id || index} className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#0052B4] flex items-center justify-center text-white font-bold text-sm shrink-0">
-                      {index + 1}
-                    </div>
-                    <div>
-                      <span className="text-[#1A1A1A] font-medium">{module.title}</span>
-                      {module.description && (
-                        <p className="text-xs text-[#404040] mt-0.5">{module.description}</p>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div className="bg-[#F8F9FA] rounded-xl p-6">
+            <h3 className="font-bold text-lg text-[#1A1A1A] mb-4">
+              Primeros Módulos Personalizados:
+            </h3>
+            <ul className="space-y-3">
+              {getModulesByCareer(onboardingData.selectedCareer?.category).map((module, index) => (
+                <li key={index} className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#0052B4] flex items-center justify-center text-white font-bold text-sm">
+                    {index + 1}
+                  </div>
+                  <span className="text-[#1A1A1A]">{module}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="flex gap-4">

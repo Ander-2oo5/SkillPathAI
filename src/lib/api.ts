@@ -140,43 +140,6 @@ export const api = {
         body: JSON.stringify({ answers }),
       }),
   },
-  ai: {
-    coach: {
-      chat: (messages: { role: string; content: string }[]) => {
-        const token = getToken();
-        return fetch(`${API_BASE}/ai/coach/chat`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ messages }),
-        });
-      },
-    },
-    assessment: {
-      generate: (data: {
-        careerId: string;
-        categoryId: string;
-        experienceLevel?: string;
-        cvStrengths?: string[];
-        cvSkillGaps?: string[];
-        cvSummary?: string;
-        count?: number;
-      }) =>
-        request<any[]>('/ai/assessment/generate', {
-          method: 'POST',
-          body: JSON.stringify(data),
-        }),
-    },
-    plan: {
-      generate: (wrongQuestionIds: string[]) =>
-        request<any>('/ai/plan/generate', {
-          method: 'POST',
-          body: JSON.stringify({ wrongQuestionIds }),
-        }),
-    },
-  },
 };
 
 export { ApiError };
