@@ -70,8 +70,10 @@ export class OnboardingController {
       },
     }),
   )
-  uploadCv(@UploadedFile() file: Express.Multer.File) {
-    const cvUrl = `/uploads/cv/${file.filename}`;
-    return { cvUrl };
+  uploadCv(
+    @CurrentUser('id') userId: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.onboardingService.analyzeCv(userId, file);
   }
 }

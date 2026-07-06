@@ -1,13 +1,24 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { generateObject } from 'ai';
+import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubmitProfileDto } from './dto/submit-profile.dto';
 import { CareersService } from '../careers/careers.service';
+import { AiService } from '../ai/ai.service';
+
+const CvAnalysisSchema = z.object({
+  strengths: z.array(z.string()),
+  skillGaps: z.array(z.string()),
+  recommendedRole: z.string(),
+  summary: z.string(),
+});
 
 @Injectable()
 export class OnboardingService {
   constructor(
     private prisma: PrismaService,
     private careersService: CareersService,
+    private aiService: AiService,
   ) {}
 
   async submitProfile(userId: string, dto: SubmitProfileDto) {
@@ -108,5 +119,51 @@ export class OnboardingService {
     });
 
     return { score, correct, total, passed: score >= 80, nextUnlocked };
+  }
+
+  async analyzeCv(userId: string, file: Express.Multer.File) {
+    const fs = await import('fs/promises');
+    const fileBuffer = await fs.readFile(file.path);
+
+    let text: string;
+    if (file.mimetype === 'application/pdf') {
+      const { PDFParse } = await import('pdf-parse');
+      const parser = new PDFParse({ data: fileBuffer });
+      const pdfData = await parser.getText();
+      text = pdfData.text;
+    } else {
+      text = fileBuffer.toString('utf-8');
+    }
+
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId },
+      include: { career: true },
+    });
+
+    const careerName = profile?.career?.name || 'la carrera seleccionada';
+
+    const cvUrl = `/uploads/cv/${file.filename}`;
+
+    const { object: analysis } = await generateObject({
+      model: this.aiService.getModel(),
+      schema: CvAnalysisSchema,
+      prompt: `Analiza el siguiente currículum vitae para un estudiante/profesional de **${careerName}**.
+
+Extrae:
+- strengths: fortalezas principales del candidato relevantes para la carrera
+- skillGaps: habilidades faltantes o áreas de mejora para destacar en la carrera
+- recommendedRole: el rol o especialización más adecuado dentro de la carrera según su perfil
+- summary: resumen ejecutivo del perfil en 2-3 oraciones
+
+Currículum:
+${text.slice(0, 8000)}`,
+    });
+
+    await this.prisma.profile.update({
+      where: { userId },
+      data: { cvUrl },
+    });
+
+    return { cvUrl, analysis };
   }
 }
