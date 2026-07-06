@@ -14,7 +14,7 @@ export class AiService {
 
   getModel(model?: string) {
     return this.openai(
-      model || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash:free',
+      model || process.env.OPENROUTER_MODEL || 'deepseek/deepseek-chat:free',
     );
   }
 }

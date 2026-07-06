@@ -27,6 +27,7 @@ export const OnboardingAssessmentPage: React.FC = () => {
   const [isComplete, setIsComplete] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [wrongQuestionIds, setWrongQuestionIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -36,6 +37,8 @@ export const OnboardingAssessmentPage: React.FC = () => {
       navigate('/onboarding');
       return;
     }
+    setLoading(true);
+    setError(null);
     api.ai.assessment.generate({
       careerId,
       categoryId,
@@ -43,14 +46,31 @@ export const OnboardingAssessmentPage: React.FC = () => {
       count: 5,
     })
       .then(setQuestions)
-      .catch(() => navigate('/onboarding-result'))
+      .catch((err: any) => setError(err.message || 'Error al generar preguntas'))
       .finally(() => setLoading(false));
   }, [onboardingData.selectedCareer, onboardingData.experienceLevel, navigate]);
 
-  if (loading || !onboardingData.selectedCareer || questions.length === 0 && !loading) {
+  if (loading || !onboardingData.selectedCareer) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#0052B4]" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F8F9FA] to-white flex items-center justify-center px-6">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-[rgba(0,0,0,0.1)] text-center max-w-md">
+          <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+            <XCircle className="w-8 h-8 text-red-500" />
+          </div>
+          <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">Error al generar preguntas</h2>
+          <p className="text-[#404040] text-sm mb-6">{error}</p>
+          <SPButton variant="primary" onClick={() => window.location.reload()}>
+            Reintentar
+          </SPButton>
+        </div>
       </div>
     );
   }
