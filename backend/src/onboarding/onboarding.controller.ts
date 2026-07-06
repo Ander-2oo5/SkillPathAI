@@ -74,6 +74,6 @@ export class OnboardingController {
     @CurrentUser('id') userId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    return this.onboardingService.analyzeCv(userId, file);
+    return this.onboardingService.uploadCv(userId, file);
   }
 }
