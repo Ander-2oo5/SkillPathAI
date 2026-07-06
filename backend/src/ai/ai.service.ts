@@ -14,7 +14,7 @@ export class AiService {
 
   getModel(model?: string) {
     return this.openai(
-      model || process.env.OPENROUTER_MODEL || 'deepseek/deepseek-chat:free',
+      model || process.env.OPENROUTER_MODEL || 'nousresearch/hermes-3-llama-3.1-405b:free',
     );
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { generateObject } from 'ai';
+import { generateText } from 'ai';
 import { z } from 'zod';
 import { AiService } from '../ai.service';
 import { GenerateQuestionsDto } from './assessment.dto';
@@ -37,21 +37,32 @@ Las preguntas deben evaluar tanto las fortalezas como las áreas de mejora ident
 
     const prompt = `Genera ${dto.count || 5} preguntas de opción múltiple para un test técnico de **${dto.careerId}** (categoría: ${dto.categoryId}) con nivel **${level}**.
 
-Cada pregunta debe tener:
-- 4 opciones de respuesta
-- La respuesta correcta (índice 0-3)
-- Una explicación breve de por qué es correcta
-- Dificultad (basic, intermediate, advanced)
+Devuelve SOLO un JSON válido con esta estructura exacta (sin markdown, sin explicaciones adicionales):
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "texto de la pregunta",
+      "options": ["opcion1", "opcion2", "opcion3", "opcion4"],
+      "correctAnswer": 0,
+      "explanation": "explicacion breve",
+      "difficulty": "basic"
+    }
+  ]
+}
 
+Cada pregunta debe tener 4 opciones. difficulty puede ser "basic", "intermediate" o "advanced".
 Distribuye las preguntas entre dificultad básica, intermedia y avanzada. Usa siempre español.
 ${context}`;
 
-    const { object } = await generateObject({
+    const { text } = await generateText({
       model: this.aiService.getModel(),
-      schema: QuestionsSchema,
       prompt,
     });
 
-    return object.questions;
+    const jsonStr = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const parsed = JSON.parse(jsonStr);
+    const validated = QuestionsSchema.parse(parsed);
+    return validated.questions;
   }
 }
