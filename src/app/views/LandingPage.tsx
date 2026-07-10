@@ -55,23 +55,23 @@ export const LandingPage: React.FC = () => {
       {/* Features Section */}
       <section className="container mx-auto px-6 py-20">
         <StaggerContainer>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <StaggerItem><FeatureCard
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch">
+          <StaggerItem className="h-full"><FeatureCard
             icon={<Brain className="w-8 h-8" />}
             title="Inteligencia Artificial"
             description="Rutas de aprendizaje personalizadas basadas en tu perfil y objetivos profesionales."
           /></StaggerItem>
-          <StaggerItem><FeatureCard
+          <StaggerItem className="h-full"><FeatureCard
             icon={<Target className="w-8 h-8" />}
             title="Análisis de Brechas"
             description="Identifica exactamente qué habilidades te faltan para tu rol ideal."
           /></StaggerItem>
-          <StaggerItem><FeatureCard
+          <StaggerItem className="h-full"><FeatureCard
             icon={<TrendingUp className="w-8 h-8" />}
             title="Simulador de Carrera"
             description="Visualiza diferentes trayectorias profesionales y sus requerimientos."
           /></StaggerItem>
-          <StaggerItem><FeatureCard
+          <StaggerItem className="h-full"><FeatureCard
             icon={<Users className="w-8 h-8" />}
             title="Basado en Datos Reales"
             description="Información actualizada del mercado laboral y demandas de la industria."
@@ -108,9 +108,13 @@ interface FeatureCardProps {
 }
 
 const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) => (
-  <motion.div className="bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] hover:shadow-lg transition-all" whileHover={{ scale: 1.03 }} transition={{ type: 'spring', stiffness: 300 }}>
+  <motion.div
+    className="h-full flex flex-col bg-white rounded-xl p-6 border border-[rgba(0,0,0,0.1)] hover:shadow-lg transition-shadow"
+    whileHover={{ y: -4 }}
+    transition={{ type: 'spring', stiffness: 300 }}
+  >
     <div className="text-[#0052B4] mb-4">{icon}</div>
     <h3 className="font-bold text-lg text-[#1A1A1A] mb-2">{title}</h3>
-    <p className="text-[#404040] text-sm">{description}</p>
+    <p className="text-[#404040] text-sm flex-1">{description}</p>
   </motion.div>
 );
